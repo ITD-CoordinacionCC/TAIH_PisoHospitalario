@@ -9,7 +9,7 @@ using PisoHospitalario.Application.Comun;
 namespace PisoHospitalario.Infrastructure.Integracion;
 
 /// <summary>
-/// Llamadas reales a otros módulos. Reglas de la sección 7 del contrato: 5 segundos de espera;
+/// Llamadas reales a otros módulos. Reglas: 5 segundos de espera;
 /// sin conexión, 5xx o 429 = no disponible; 401 = se pide otro token y se reintenta una vez.
 /// </summary>
 public sealed class ClienteModulosHttp(
@@ -18,7 +18,7 @@ public sealed class ClienteModulosHttp(
     public Task<ResultadoExterno> EnviarAsync(string modulo, string ruta, object cuerpo, CancellationToken ct) =>
         LlamarAsync(modulo, () => new HttpRequestMessage(HttpMethod.Post, ruta)
         {
-            Content = JsonContent.Create(cuerpo, cuerpo.GetType(), options: OpcionesJson.Contrato)
+            Content = JsonContent.Create(cuerpo, cuerpo.GetType(), options: OpcionesJson.Estandar)
         }, ct);
 
     public Task<ResultadoExterno> ConsultarAsync(string modulo, string ruta, CancellationToken ct) =>

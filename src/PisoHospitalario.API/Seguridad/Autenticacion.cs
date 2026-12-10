@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using PisoHospitalario.API.Contrato;
+using PisoHospitalario.API.Respuestas;
 using PisoHospitalario.Application.Comun;
 using PisoHospitalario.Domain.Constantes;
 
@@ -18,7 +18,7 @@ public static class Autenticacion
     /// <summary>
     /// Autenticacion:Habilitada = false → todos entran sin token (prueba de integración).
     /// Habilitada = true y Modo = "Jwks" → valida RS256 con la llave pública de Seguridad (UrlJwks).
-    /// Habilitada = true y Modo = "Simetrica" → valida HS256 con la llave común (sección 4 original del contrato).
+    /// Habilitada = true y Modo = "Simetrica" → valida HS256 con la llave común (llave común).
     /// </summary>
     public static IServiceCollection AddAutenticacionPiso(this IServiceCollection services, IConfiguration configuracion)
     {
@@ -54,7 +54,7 @@ public static class Autenticacion
                 parametros.IssuerSigningKeyResolver = (_, _, _, _) => jwks.ObtenerLlaves();
             o.TokenValidationParameters = parametros;
 
-            // 401 y 403 con el formato de errores del contrato.
+            // 401 y 403 con el formato de errores del sistema.
             o.Events = new JwtBearerEvents
             {
                 OnChallenge = async c =>

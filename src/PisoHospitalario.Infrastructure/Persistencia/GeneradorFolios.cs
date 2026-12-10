@@ -4,7 +4,7 @@ using PisoHospitalario.Domain.Entidades;
 
 namespace PisoHospitalario.Infrastructure.Persistencia;
 
-/// <summary>Folios como PH-RC-2026-000001: prefijo, año y consecutivo (sección 6 del contrato).</summary>
+/// <summary>Folios como PH-RC-2026-000001: prefijo, año y consecutivo.</summary>
 public sealed class GeneradorFolios(IPisoEscritura db, IReloj reloj) : IGeneradorFolios
 {
     public async Task<string> SiguienteAsync(string prefijo, CancellationToken cancellationToken)

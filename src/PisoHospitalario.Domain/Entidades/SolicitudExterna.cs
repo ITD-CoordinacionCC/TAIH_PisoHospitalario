@@ -2,7 +2,7 @@ using PisoHospitalario.Domain.Constantes;
 
 namespace PisoHospitalario.Domain.Entidades;
 
-/// <summary>Pedido que Piso manda a otro módulo y su seguimiento (sección 7 del contrato).</summary>
+/// <summary>Pedido que Piso manda a otro módulo y su seguimiento.</summary>
 public class SolicitudExterna
 {
     public Guid Id { get; set; } = Guid.NewGuid();

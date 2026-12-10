@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using PisoHospitalario.API.Contrato;
+using PisoHospitalario.API.Respuestas;
 using PisoHospitalario.API.Seguridad;
 using PisoHospitalario.Application;
 using PisoHospitalario.Application.Comun;
@@ -21,7 +21,7 @@ builder.Services.AddControllers(o => o.SuppressImplicitRequiredAttributeForNonNu
     .AddJsonOptions(o => OpcionesJson.Configurar(o.JsonSerializerOptions))
     .ConfigureApiBehaviorOptions(o =>
     {
-        // Datos que no se pueden leer (por ejemplo, un UUID mal escrito): 400 con el formato de errores del contrato.
+        // Datos que no se pueden leer (por ejemplo, un UUID mal escrito): 400 con el formato de errores del sistema.
         o.InvalidModelStateResponseFactory = contexto =>
         {
             var campos = contexto.ModelState
@@ -50,7 +50,7 @@ if (app.Configuration.GetValue("BaseDatos:CrearAlIniciar", false))
 app.UseExceptionHandler();
 app.UseSwagger();
 app.UseSwaggerUI();
-// Sin redirección a https (sección 5 del contrato).
+// Sin redirección a https.
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
