@@ -1,0 +1,94 @@
+using System.Text.Json;
+using PisoHospitalario.Application.Comun;
+using PisoHospitalario.Domain.Constantes;
+
+namespace PisoHospitalario.Infrastructure.Integracion;
+
+/// <summary>
+/// Versión simulada de cada módulo: regresa los JSON de ejemplo acordados, para que Piso funcione
+/// aunque el otro módulo no esté listo (regla 4 del contrato: "nadie espera a nadie").
+/// </summary>
+public sealed class ClienteModulosSimulado : IClienteModulos
+{
+    private int consecutivo;
+
+    public Task<ResultadoExterno> EnviarAsync(string modulo, string ruta, object cuerpo, CancellationToken ct)
+    {
+        var numero = Interlocked.Increment(ref consecutivo).ToString("D6");
+        var anio = DateTime.Now.Year;
+        object respuesta = modulo switch
+        {
+            Modulos.BancoSangre when ruta.Contains("/destinos") => new { estado = "registrado" },
+            Modulos.BancoSangre when ruta.Contains("reportes-eventos") => new { folio = $"EVT-SIM-{numero}", estado = "recibido" },
+            Modulos.BancoSangre => new { folio = $"SOL-SIM-{anio}-{numero}", estado = "recibida" },
+            Modulos.Farmacia => Sobre("receta", new { folioReceta = $"FAR-RX-{anio}-{numero}", estado = "RECIBIDA" }),
+            Modulos.Quirofano => Sobre("solicitudCirugia", new { folioSolicitud = $"QX-SOL-{anio}-{numero}", estado = "SOLICITADA", avisos = Array.Empty<string>() }),
+            Modulos.Almacen when ruta.Contains("mantenimiento") => Sobre("reporteMantenimiento", new { folioReporte = $"ALM-MT-{anio}-{numero}", estado = "ABIERTO" }),
+            Modulos.Almacen => Sobre("solicitudInsumos", new { folioSolicitud = $"ALM-SI-{anio}-{numero}", estado = "RECIBIDA" }),
+            Modulos.Imagenologia => Sobre("solicitudEstudio", new { folioSolicitud = $"IMG-{anio}-{numero}", estado = "SOLICITADA" }),
+            Modulos.TrabajoSocial => Sobre("solicitudIntervencion", new { folioSolicitud = $"TS-SI-{anio}-{numero}", estado = "PENDIENTE" }),
+            Modulos.ConsultaExterna => Sobre("solicitudCita", new { folioSolicitud = $"CE-SC-{anio}-{numero}", estado = "SOLICITADA" }),
+            Modulos.Expediente => Sobre("documentoClinico", new { folioDocumento = $"EXP-DOC-{anio}-{numero}", estado = "REGISTRADO" }),
+            _ => Sobre("respuesta", new { folio = $"{modulo}-SIM-{numero}", estado = "RECIBIDA" })
+        };
+        return Task.FromResult(Ok(respuesta, 201));
+    }
+
+    public Task<ResultadoExterno> ConsultarAsync(string modulo, string ruta, CancellationToken ct)
+    {
+        object respuesta = modulo switch
+        {
+            Modulos.Expediente when ruta.StartsWith("/api/pacientes/") => Sobre("paciente", new
+            {
+                pacienteUuid = ruta["/api/pacientes/".Length..], nombre = "Paciente", apellidoPaterno = "De", apellidoMaterno = "Prueba",
+                fechaNacimiento = "1980-05-20", sexo = "F", curp = (string?)null
+            }),
+            Modulos.TrabajoSocial when ruta.StartsWith("/api/personal") => new
+            {
+                data = new[]
+                {
+                    new { type = "personal", attributes = new { personalUuid = "11223344-5566-7788-99aa-bbccddeeff00", nombre = "Ana Ruiz Soto", rol = "Enfermería" } },
+                    new { type = "personal", attributes = new { personalUuid = "22334455-6677-8899-aabb-ccddeeff0011", nombre = "Luis Mora Díaz", rol = "Enfermería" } }
+                }
+            },
+            Modulos.TrabajoSocial => Sobre("solicitudIntervencion", new { estado = "ATENDIDA", observaciones = "Simulado" }),
+            Modulos.Farmacia when ruta.StartsWith("/api/medicamentos") => Sobre("medicamentos", new[]
+            {
+                new { claveMedicamento = "MED-0104", nombreGenerico = "Paracetamol", presentacion = "Solución inyectable 1 g/100 mL" },
+                new { claveMedicamento = "MED-0242", nombreGenerico = "Ceftriaxona", presentacion = "Polvo para solución inyectable 1 g" }
+            }),
+            Modulos.Farmacia when ruta.StartsWith("/api/existencias") => Sobre("existencia", new { disponible = true, cantidadDisponible = 240 }),
+            Modulos.Farmacia => Sobre("receta", new { estado = "LISTA_PARA_RECOGER", alternativas = Array.Empty<string>() }),
+            Modulos.Quirofano when ruta.Contains("procedimientos") => Sobre("procedimientos", new[]
+            {
+                new { claveProcedimiento = "PRC-001", nombre = "Apendicectomía", especialidad = "CIRUGIA_GENERAL", duracionMinutos = 60 },
+                new { claveProcedimiento = "PRC-002", nombre = "Colecistectomía laparoscópica", especialidad = "CIRUGIA_GENERAL", duracionMinutos = 90 }
+            }),
+            Modulos.Quirofano => Sobre("solicitudCirugia", new { estado = "PROGRAMADA", motivoRechazo = (string?)null }),
+            Modulos.Almacen when ruta.StartsWith("/api/catalogo") => Sobre("insumos", new[]
+            {
+                new { clave = "ALM-ROP-001", nombre = "Sábana clínica", unidad = "PIEZA" },
+                new { clave = "ALM-EQ-010", nombre = "Bomba de infusión", unidad = "EQUIPO" }
+            }),
+            Modulos.Almacen when ruta.Contains("mantenimiento") => Sobre("reporteMantenimiento", new { estado = "CERRADO" }),
+            Modulos.Almacen => Sobre("seguimiento", new { estado = "SURTIDA" }),
+            Modulos.Imagenologia => Sobre("solicitudEstudio", new { estado = "INFORMADA", informe = "Simulado: sin hallazgos agudos." }),
+            Modulos.BancoSangre when ruta.StartsWith("/api/v1/disponibilidad") => new { disponibles = 8, consultadoEn = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'") },
+            Modulos.BancoSangre when ruta.StartsWith("/api/v1/entregas/") => new
+            {
+                folioEntrega = ruta.Split('/')[4], unidades = new[] { new { unidadUid = "U-SIM-0001", componente = "ERITROCITOS" } }
+            },
+            Modulos.BancoSangre => new { estado = "en_atencion", cantidadSolicitada = 2, cantidadEntregada = 1, cantidadPendiente = 1 },
+            Modulos.ConsultaExterna => Sobre("solicitudCita", new { estado = "PROGRAMADA", fechaCita = "2026-12-21T10:30:00" }),
+            _ => Sobre("respuesta", new { estado = "RECIBIDA" })
+        };
+        return Task.FromResult(Ok(respuesta, 200));
+    }
+
+    private static object Sobre(string tipo, object atributos) => new { data = new { type = tipo, attributes = atributos } };
+
+    private static ResultadoExterno Ok(object cuerpo, int status) => new()
+    {
+        Disponible = true, Status = status, Cuerpo = JsonSerializer.SerializeToElement(cuerpo, OpcionesJson.Contrato)
+    };
+}
