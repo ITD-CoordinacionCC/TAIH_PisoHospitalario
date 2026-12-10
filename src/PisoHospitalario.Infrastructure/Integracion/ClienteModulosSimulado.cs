@@ -72,7 +72,22 @@ public sealed class ClienteModulosSimulado : IClienteModulos
             }),
             Modulos.Almacen when ruta.Contains("mantenimiento") => Sobre("reporteMantenimiento", new { estado = "CERRADO" }),
             Modulos.Almacen => Sobre("seguimiento", new { estado = "SURTIDA" }),
-            Modulos.Imagenologia => Sobre("solicitudEstudio", new { estado = "INFORMADA", informe = "Simulado: sin hallazgos agudos." }),
+            Modulos.Imagenologia when ruta.StartsWith("/api/catalogo/estudios") => new
+            {
+                data = new[]
+                {
+                    new { type = "estudioCatalogo", id = "1", attributes = new { codigo = "RADIOGRAFIA", nombre = "Radiografía", modalidad = "RX" } },
+                    new { type = "estudioCatalogo", id = "2", attributes = new { codigo = "RADIOGRAFIA_PORTATIL", nombre = "Radiografía portátil", modalidad = "RX" } },
+                    new { type = "estudioCatalogo", id = "4", attributes = new { codigo = "ULTRASONIDO", nombre = "Ultrasonido", modalidad = "US" } },
+                    new { type = "estudioCatalogo", id = "5", attributes = new { codigo = "TOMOGRAFIA", nombre = "Tomografía", modalidad = "CT" } }
+                }
+            },
+            Modulos.Imagenologia => Sobre("solicitudEstudio", new
+            {
+                folioSolicitud = ruta.Split('/').Last(), estado = "INFORMADA", motivoCancelacion = (string?)null,
+                realizacion = new { accessionNumber = "ACC-SIM-000001", pacsStudyId = "pacs-sim-0001" },
+                informe = new { hallazgos = "Simulado: no se observan lesiones agudas.", impresion = "Estudio sin alteraciones agudas.", firmado = true }
+            }),
             Modulos.BancoSangre when ruta.StartsWith("/api/v1/disponibilidad") => new { disponibles = 8, consultadoEn = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'") },
             Modulos.BancoSangre when ruta.StartsWith("/api/v1/entregas/") => new
             {
