@@ -1,6 +1,6 @@
 namespace PisoHospitalario.Application.Comun;
 
-/// <summary>Error de negocio que se convierte al formato de errores del contrato (sección 3).</summary>
+/// <summary>Error de negocio que se convierte al formato de errores del sistema.</summary>
 public class ExcepcionNegocio : Exception
 {
     public string Codigo { get; }

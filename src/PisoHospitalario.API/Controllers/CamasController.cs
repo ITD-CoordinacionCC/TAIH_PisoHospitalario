@@ -1,7 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PisoHospitalario.API.Contrato;
+using PisoHospitalario.API.Respuestas;
 using PisoHospitalario.Application.CasosDeUso.Camas;
 using PisoHospitalario.Domain.Constantes;
 

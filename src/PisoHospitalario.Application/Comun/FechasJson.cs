@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace PisoHospitalario.Application.Comun;
 
 /// <summary>
-/// Fechas en ISO 8601, hora local del centro de México, sin zona: 2026-12-10T09:00:00 (sección 6).
+/// Fechas en ISO 8601, hora local del centro de México, sin zona: 2026-12-10T09:00:00.
 /// Al leer acepta también fechas con Z o con zona (por ejemplo las de Banco de Sangre) y las pasa a hora local.
 /// </summary>
 public sealed class FechaLocalConverter : JsonConverter<DateTime>
@@ -59,8 +59,8 @@ public static class ZonaMexico
 
 public static class OpcionesJson
 {
-    /// <summary>Opciones del contrato: camelCase, fechas locales sin zona y null en campos sin valor.</summary>
-    public static JsonSerializerOptions Contrato { get; } = Crear();
+    /// <summary>Opciones JSON del sistema: camelCase, fechas locales sin zona y null en campos sin valor.</summary>
+    public static JsonSerializerOptions Estandar { get; } = Crear();
 
     public static void Configurar(JsonSerializerOptions opciones)
     {

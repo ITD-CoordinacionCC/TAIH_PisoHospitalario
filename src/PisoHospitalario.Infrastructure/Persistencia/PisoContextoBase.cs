@@ -60,7 +60,7 @@ public abstract class PisoContextoBase(DbContextOptions options) : DbContext(opt
             e.Property(x => x.Motivo).HasMaxLength(500);
             e.Property(x => x.MotivoRechazo).HasMaxLength(500);
             e.HasIndex(x => x.FolioReserva).IsUnique();
-            // Pedidos repetidos (sección 7 del contrato).
+            // Pedidos repetidos.
             e.HasIndex(x => new { x.ModuloOrigen, x.ClaveOrigen }).IsUnique().HasFilter("[ClaveOrigen] IS NOT NULL");
             e.HasIndex(x => new { x.ModuloOrigen, x.FolioReferencia });
             e.HasOne(x => x.Cama).WithMany().HasForeignKey(x => x.CamaId);

@@ -2,9 +2,9 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics;
 using PisoHospitalario.Application.Comun;
 
-namespace PisoHospitalario.API.Contrato;
+namespace PisoHospitalario.API.Respuestas;
 
-/// <summary>Convierte cualquier error al formato de errores del contrato: { "errors": [ { code, title, detail, status } ] }.</summary>
+/// <summary>Convierte cualquier error al formato de errores del sistema: { "errors": [ { code, title, detail, status } ] }.</summary>
 public sealed class ManejadorErrores(ILogger<ManejadorErrores> log) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext contexto, Exception excepcion, CancellationToken ct)

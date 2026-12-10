@@ -1,6 +1,6 @@
 namespace PisoHospitalario.Domain.Constantes;
 
-/// <summary>Códigos de módulo del contrato (sección 5 y 8).</summary>
+/// <summary>Códigos de los módulos del hospital.</summary>
 public static class Modulos
 {
     public const string PisoHospitalario = "PH";
@@ -34,7 +34,8 @@ public static class ServiciosCama
 {
     public const string Hospitalizacion = "HOSPITALIZACION";
     public const string RecuperacionQuirurgica = "RECUPERACION_QUIRURGICA";
-    public static readonly string[] Todos = { Hospitalizacion, RecuperacionQuirurgica };
+    public const string TerapiaIntensiva = "TERAPIA_INTENSIVA";
+    public static readonly string[] Todos = { Hospitalizacion, RecuperacionQuirurgica, TerapiaIntensiva };
 }
 
 public static class EstadosReserva
@@ -97,7 +98,7 @@ public static class TiposRiesgo
     public static readonly string[] Todos = { Caidas, Ulceras };
 }
 
-/// <summary>Estado del envío de un pedido a otro módulo (sección 7 del contrato).</summary>
+/// <summary>Estado del envío de un pedido a otro módulo.</summary>
 public static class EstadosEnvio
 {
     public const string Pendiente = "PENDIENTE";
@@ -121,7 +122,7 @@ public static class TiposSolicitudExterna
     public const string Documento = "DOCUMENTO";
 }
 
-/// <summary>Roles que Piso necesita en Seguridad (sección 11.6).</summary>
+/// <summary>Roles que Piso necesita en Seguridad.</summary>
 public static class Roles
 {
     public const string Medico = "PH_MEDICO";
@@ -134,7 +135,7 @@ public static class Roles
     public const string Todos = Medico + "," + Enfermeria + "," + Personal;
 }
 
-/// <summary>Prefijos de folio de Piso (sección 11.6).</summary>
+/// <summary>Prefijos de folio de Piso.</summary>
 public static class PrefijosFolio
 {
     public const string ReservaCama = "PH-RC";

@@ -6,7 +6,7 @@ namespace PisoHospitalario.Infrastructure.Integracion;
 
 /// <summary>
 /// Versión simulada de cada módulo: regresa los JSON de ejemplo acordados, para que Piso funcione
-/// aunque el otro módulo no esté listo (regla 4 del contrato: "nadie espera a nadie").
+/// aunque el otro módulo no esté listo (nadie espera a nadie).
 /// </summary>
 public sealed class ClienteModulosSimulado : IClienteModulos
 {
@@ -89,6 +89,6 @@ public sealed class ClienteModulosSimulado : IClienteModulos
 
     private static ResultadoExterno Ok(object cuerpo, int status) => new()
     {
-        Disponible = true, Status = status, Cuerpo = JsonSerializer.SerializeToElement(cuerpo, OpcionesJson.Contrato)
+        Disponible = true, Status = status, Cuerpo = JsonSerializer.SerializeToElement(cuerpo, OpcionesJson.Estandar)
     };
 }

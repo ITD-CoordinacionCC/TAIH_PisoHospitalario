@@ -44,7 +44,7 @@ public interface IPisoLectura : IPisoDbContext
 {
 }
 
-/// <summary>Hora local del centro de México, sin zona (sección 6 del contrato).</summary>
+/// <summary>Hora local del centro de México, sin zona.</summary>
 public interface IReloj
 {
     DateTime Ahora { get; }
@@ -65,7 +65,7 @@ public interface IUsuarioActual
 
 /// <summary>
 /// Llamadas a otros módulos. Tiene una versión simulada y una HTTP, que se eligen
-/// por módulo en la configuración (sección 7 del contrato).
+/// por módulo en la configuración.
 /// </summary>
 public interface IClienteModulos
 {
@@ -88,7 +88,7 @@ public sealed class ResultadoExterno
 
     /// <summary>
     /// Busca un campo de texto en la respuesta. Revisa data.attributes, data y la raíz,
-    /// para leer tanto el formato del contrato como el JSON plano de Banco de Sangre.
+    /// para leer tanto el formato estándar como el JSON plano de Banco de Sangre.
     /// </summary>
     public string? LeerTexto(params string[] nombres)
     {

@@ -28,7 +28,7 @@ public interface IServicioSolicitudesExternas
 
 /// <summary>
 /// Guarda cada pedido antes de mandarlo. Si el otro módulo no responde, el pedido se queda
-/// PENDIENTE y el caso de uso sigue (sección 7 del contrato).
+/// PENDIENTE y el caso de uso sigue.
 /// </summary>
 public sealed class ServicioSolicitudesExternas(
     IPisoEscritura db, IClienteModulos cliente, IGeneradorFolios folios, IReloj reloj) : IServicioSolicitudesExternas
@@ -53,7 +53,7 @@ public sealed class ServicioSolicitudesExternas(
             CamaId = datos.CamaId,
             RutaEnvio = datos.RutaEnvio,
             RutaConsulta = datos.RutaConsulta,
-            CuerpoJson = JsonSerializer.Serialize(cuerpo, OpcionesJson.Contrato),
+            CuerpoJson = JsonSerializer.Serialize(cuerpo, OpcionesJson.Estandar),
             FechaCreacion = reloj.Ahora
         };
         db.SolicitudesExternas.Add(solicitud);

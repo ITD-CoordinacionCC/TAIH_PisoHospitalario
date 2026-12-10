@@ -19,7 +19,7 @@ public sealed class RegistrarIngresoHandler(IPisoEscritura db, IGeneradorFolios 
             ?? throw new NoEncontradoException("RESERVA_NO_ENCONTRADA", "No existe una reserva con ese folio.");
 
         // Expediente es dueño del paciente. Si responde 404, el paciente no existe;
-        // si no responde, el caso de uso sigue (sección 7 del contrato).
+        // si no responde, el caso de uso sigue.
         var paciente = await cliente.ConsultarAsync(Modulos.Expediente, $"/api/pacientes/{reserva.PacienteUuid}", ct);
         if (paciente.Disponible && paciente.Status == 404)
             throw new NoEncontradoException("PACIENTE_NO_ENCONTRADO", "Expediente Clínico no tiene un paciente con ese UUID.");
