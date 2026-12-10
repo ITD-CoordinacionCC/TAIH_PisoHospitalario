@@ -1,0 +1,114 @@
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+using PisoHospitalario.Application.Comun;
+using PisoHospitalario.Domain.Constantes;
+using PisoHospitalario.Domain.Entidades;
+
+namespace PisoHospitalario.Application.CasosDeUso.SolicitudesExternas;
+
+/// <summary>
+/// CU 37: solicitar hemoderivados a Banco de Sangre (convención v0.3.0, JSON plano).
+/// Con folioSolicitudOriginal se pide un adicional sobre una solicitud anterior.
+/// </summary>
+public sealed record SolicitarHemoderivadosCommand(
+    string FolioHospitalizacion, string Componente, int Cantidad, string? Prioridad, string? FolioSolicitudOriginal) : IRequest<SolicitudExternaDto>;
+
+public sealed class SolicitarHemoderivadosHandler(IPisoEscritura db, IServicioSolicitudesExternas solicitudes)
+    : IRequestHandler<SolicitarHemoderivadosCommand, SolicitudExternaDto>
+{
+    public async Task<SolicitudExternaDto> Handle(SolicitarHemoderivadosCommand request, CancellationToken ct)
+    {
+        Busquedas.ValidarCatalogo(request.Componente, ComponentesSangre.Todos, "componente");
+        Busquedas.Validar(request.Cantidad > 0, "CANTIDAD_NO_VALIDA", "La cantidad debe ser un entero positivo.");
+        var prioridad = request.Prioridad ?? Prioridades.Normal;
+        Busquedas.ValidarCatalogo(prioridad, Prioridades.Todos, "prioridad");
+        var h = await db.HospitalizacionActivaAsync(request.FolioHospitalizacion, ct);
+        var esAdicional = !string.IsNullOrWhiteSpace(request.FolioSolicitudOriginal);
+
+        var ruta = esAdicional
+            ? $"/api/v1/solicitudes/{Uri.EscapeDataString(request.FolioSolicitudOriginal!)}/adicionales"
+            : "/api/v1/solicitudes";
+
+        var solicitud = await solicitudes.CrearYEnviarAsync(new NuevaSolicitudExterna(
+            PrefijosFolio.Sangre, Modulos.BancoSangre, TiposSolicitudExterna.Sangre, ruta, "/api/v1/solicitudes/{folio}",
+            (_, clave) => esAdicional
+                ? new { uidSolicitudOrigen = clave, componente = request.Componente, cantidad = request.Cantidad, prioridad }
+                : new { uidSolicitudOrigen = clave, uidPaciente = h.PacienteUuid, componente = request.Componente, cantidad = request.Cantidad, prioridad },
+            h.Id, h.PacienteUuid), ct);
+        return SolicitudExternaDto.Desde(solicitud);
+    }
+}
+
+public sealed record TransfusionDto(Guid Id, string FolioEntrega, string UnidadUid, DateTime FechaInicio, DateTime? FechaFin, SolicitudExternaDto ReporteBancoSangre);
+
+/// <summary>
+/// CU 39: registrar una transfusión aplicada. La enfermera captura el folioEntrega y el unidadUid
+/// del comprobante; Piso reporta la unidad como TRANSFUNDIDA a Banco de Sangre.
+/// </summary>
+public sealed record RegistrarTransfusionCommand(
+    string FolioHospitalizacion, string FolioSolicitudSangre, string FolioEntrega, string UnidadUid,
+    DateTime FechaInicio, DateTime? FechaFin) : IRequest<TransfusionDto>;
+
+public sealed class RegistrarTransfusionHandler(IPisoEscritura db, IUsuarioActual usuario, IServicioSolicitudesExternas solicitudes)
+    : IRequestHandler<RegistrarTransfusionCommand, TransfusionDto>
+{
+    public async Task<TransfusionDto> Handle(RegistrarTransfusionCommand request, CancellationToken ct)
+    {
+        Busquedas.Validar(!string.IsNullOrWhiteSpace(request.FolioEntrega), "FOLIO_ENTREGA_REQUERIDO", "Captura el folio de entrega del comprobante.");
+        Busquedas.Validar(!string.IsNullOrWhiteSpace(request.UnidadUid), "UNIDAD_REQUERIDA", "Captura el UID de la unidad.");
+        var h = await db.HospitalizacionActivaAsync(request.FolioHospitalizacion, ct);
+        var solicitudSangre = await db.SolicitudesExternas.FirstOrDefaultAsync(s =>
+            s.FolioReferencia == request.FolioSolicitudSangre && s.Tipo == TiposSolicitudExterna.Sangre && s.HospitalizacionId == h.Id, ct)
+            ?? throw new NoEncontradoException("SOLICITUD_SANGRE_NO_ENCONTRADA", "Esa solicitud de sangre no es de este paciente.");
+        if (await db.Transfusiones.AnyAsync(t => t.FolioEntrega == request.FolioEntrega && t.UnidadUid == request.UnidadUid, ct))
+            throw new ConflictoException("UNIDAD_YA_REGISTRADA", "Esa unidad ya se registró como transfundida.");
+
+        var ruta = $"/api/v1/entregas/{Uri.EscapeDataString(request.FolioEntrega)}/unidades/{Uri.EscapeDataString(request.UnidadUid)}/destinos";
+        var reporte = await solicitudes.CrearYEnviarAsync(new NuevaSolicitudExterna(
+            PrefijosFolio.Transfusion, Modulos.BancoSangre, TiposSolicitudExterna.Transfusion, ruta, null,
+            // Banco de Sangre usa fechas en UTC con Z.
+            (_, clave) => new { idOperacionOrigen = clave, destino = "TRANSFUNDIDA", informadoEn = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'") },
+            h.Id, h.PacienteUuid), ct);
+
+        var transfusion = new Transfusion
+        {
+            HospitalizacionId = h.Id, SolicitudSangreId = solicitudSangre.Id, FolioEntrega = request.FolioEntrega,
+            UnidadUid = request.UnidadUid, FechaInicio = request.FechaInicio, FechaFin = request.FechaFin,
+            EnfermeraUuid = usuario.PersonalUuid, ReporteDestinoId = reporte.Id
+        };
+        db.Transfusiones.Add(transfusion);
+        await db.SaveChangesAsync(ct);
+        return new TransfusionDto(transfusion.Id, transfusion.FolioEntrega, transfusion.UnidadUid, transfusion.FechaInicio,
+            transfusion.FechaFin, SolicitudExternaDto.Desde(reporte));
+    }
+}
+
+/// <summary>CU 40: reportar una reacción transfusional (POST /api/v1/reportes-eventos de BS; campos por confirmar, se simula).</summary>
+public sealed record ReportarReaccionTransfusionalCommand(
+    string FolioHospitalizacion, string? FolioEntrega, string? UnidadUid, string Gravedad, string Descripcion) : IRequest<SolicitudExternaDto>;
+
+public sealed class ReportarReaccionTransfusionalHandler(IPisoEscritura db, IServicioSolicitudesExternas solicitudes)
+    : IRequestHandler<ReportarReaccionTransfusionalCommand, SolicitudExternaDto>
+{
+    public async Task<SolicitudExternaDto> Handle(ReportarReaccionTransfusionalCommand request, CancellationToken ct)
+    {
+        Busquedas.ValidarCatalogo(request.Gravedad, new[] { "LEVE", "MODERADA", "GRAVE" }, "gravedad");
+        Busquedas.Validar(!string.IsNullOrWhiteSpace(request.Descripcion), "DESCRIPCION_REQUERIDA", "Describe la reacción.");
+        var h = await db.HospitalizacionActivaAsync(request.FolioHospitalizacion, ct);
+
+        var solicitud = await solicitudes.CrearYEnviarAsync(new NuevaSolicitudExterna(
+            PrefijosFolio.Reaccion, Modulos.BancoSangre, TiposSolicitudExterna.ReaccionTransfusional, "/api/v1/reportes-eventos", null,
+            (_, clave) => new
+            {
+                idOperacionOrigen = clave,
+                uidPaciente = h.PacienteUuid,
+                folioEntrega = request.FolioEntrega,
+                unidadUid = request.UnidadUid,
+                gravedad = request.Gravedad,
+                descripcion = request.Descripcion,
+                informadoEn = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
+            },
+            h.Id, h.PacienteUuid), ct);
+        return SolicitudExternaDto.Desde(solicitud);
+    }
+}
