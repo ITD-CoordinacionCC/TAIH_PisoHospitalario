@@ -1,0 +1,164 @@
+namespace PisoHospitalario.Domain.Constantes;
+
+/// <summary>Códigos de módulo del contrato (sección 5 y 8).</summary>
+public static class Modulos
+{
+    public const string PisoHospitalario = "PH";
+    public const string Urgencias = "URG";
+    public const string ConsultaExterna = "CE";
+    public const string Quirofano = "QX";
+    public const string Expediente = "EXP";
+    public const string Farmacia = "FAR";
+    public const string Almacen = "ALM";
+    public const string Imagenologia = "IMG";
+    public const string BancoSangre = "BS";
+    public const string TrabajoSocial = "TS";
+    public const string Seguridad = "SEG";
+
+    public static readonly string[] Todos =
+        { Almacen, BancoSangre, ConsultaExterna, Expediente, Imagenologia, PisoHospitalario, Quirofano, Seguridad, Farmacia, TrabajoSocial, Urgencias };
+}
+
+/// <summary>Catálogo estadoCama (dueño PH).</summary>
+public static class EstadosCama
+{
+    public const string Libre = "LIBRE";
+    public const string Ocupada = "OCUPADA";
+    public const string EnLimpieza = "EN_LIMPIEZA";
+    public const string EnMantenimiento = "EN_MANTENIMIENTO";
+    public static readonly string[] Todos = { Libre, Ocupada, EnLimpieza, EnMantenimiento };
+}
+
+/// <summary>Catálogo servicioCama (dueño PH).</summary>
+public static class ServiciosCama
+{
+    public const string Hospitalizacion = "HOSPITALIZACION";
+    public const string RecuperacionQuirurgica = "RECUPERACION_QUIRURGICA";
+    public static readonly string[] Todos = { Hospitalizacion, RecuperacionQuirurgica };
+}
+
+public static class EstadosReserva
+{
+    public const string Solicitada = "SOLICITADA";
+    public const string Asignada = "ASIGNADA";
+    public const string PacienteIngresado = "PACIENTE_INGRESADO";
+    public const string Rechazada = "RECHAZADA";
+}
+
+public static class EstadosHospitalizacion
+{
+    public const string Hospitalizado = "HOSPITALIZADO";
+    public const string Egresado = "EGRESADO";
+}
+
+public static class TiposAlta
+{
+    public const string Mejoria = "MEJORIA";
+    public const string Traslado = "TRASLADO";
+    public const string Voluntaria = "VOLUNTARIA";
+    public const string Defuncion = "DEFUNCION";
+    public static readonly string[] Todos = { Mejoria, Traslado, Voluntaria, Defuncion };
+}
+
+public static class Prioridades
+{
+    public const string Normal = "NORMAL";
+    public const string Urgente = "URGENTE";
+    public static readonly string[] Todos = { Normal, Urgente };
+}
+
+public static class EstadosIndicacion
+{
+    public const string Activa = "ACTIVA";
+    public const string Modificada = "MODIFICADA";
+    public const string Suspendida = "SUSPENDIDA";
+}
+
+public static class Turnos
+{
+    public const string Matutino = "MATUTINO";
+    public const string Vespertino = "VESPERTINO";
+    public const string Nocturno = "NOCTURNO";
+    public static readonly string[] Todos = { Matutino, Vespertino, Nocturno };
+}
+
+public static class TiposCuidado
+{
+    public const string Aseo = "ASEO";
+    public const string CambioPosicion = "CAMBIO_POSICION";
+    public const string Movilidad = "MOVILIDAD";
+    public static readonly string[] Todos = { Aseo, CambioPosicion, Movilidad };
+}
+
+public static class TiposRiesgo
+{
+    public const string Caidas = "CAIDAS";
+    public const string Ulceras = "ULCERAS";
+    public static readonly string[] Todos = { Caidas, Ulceras };
+}
+
+/// <summary>Estado del envío de un pedido a otro módulo (sección 7 del contrato).</summary>
+public static class EstadosEnvio
+{
+    public const string Pendiente = "PENDIENTE";
+    public const string Enviada = "ENVIADA";
+    public const string Rechazada = "RECHAZADA";
+}
+
+/// <summary>Tipos de pedido que Piso manda a otros módulos.</summary>
+public static class TiposSolicitudExterna
+{
+    public const string Medicamento = "MEDICAMENTO";
+    public const string Cirugia = "CIRUGIA";
+    public const string Insumos = "INSUMOS";
+    public const string Falla = "FALLA";
+    public const string Estudio = "ESTUDIO";
+    public const string Sangre = "SANGRE";
+    public const string Transfusion = "TRANSFUSION";
+    public const string ReaccionTransfusional = "REACCION_TRANSFUSIONAL";
+    public const string TrabajoSocial = "TRABAJO_SOCIAL";
+    public const string Cita = "CITA";
+    public const string Documento = "DOCUMENTO";
+}
+
+/// <summary>Roles que Piso necesita en Seguridad (sección 11.6).</summary>
+public static class Roles
+{
+    public const string Medico = "PH_MEDICO";
+    public const string Enfermeria = "PH_ENFERMERIA";
+    public const string Personal = "PH_PERSONAL";
+    public const string Servicio = "SERVICIO";
+
+    public const string ExternosYPersonal = Servicio + "," + Personal;
+    public const string Clinicos = Medico + "," + Enfermeria;
+    public const string Todos = Medico + "," + Enfermeria + "," + Personal;
+}
+
+/// <summary>Prefijos de folio de Piso (sección 11.6).</summary>
+public static class PrefijosFolio
+{
+    public const string ReservaCama = "PH-RC";
+    public const string Hospitalizacion = "PH-HP";
+    public const string IngresoPostoperatorio = "PH-ING";
+    public const string Medicamento = "PH-SM";
+    public const string Requisicion = "PH-RQ";
+    public const string Mantenimiento = "PH-MT";
+    public const string Estudio = "PH-SE";
+    public const string Sangre = "PH-SS";
+    public const string Transfusion = "PH-TR";
+    public const string Reaccion = "PH-RT";
+    public const string TrabajoSocial = "PH-TS";
+    public const string Cirugia = "PH-QX";
+    public const string Cita = "PH-CT";
+    public const string Documento = "PH-DC";
+}
+
+/// <summary>Catálogo de componentes sanguíneos (dueño BS, convención v0.3.0).</summary>
+public static class ComponentesSangre
+{
+    public const string Eritrocitos = "ERITROCITOS";
+    public const string PlasmaFrescoCongelado = "PLASMA_FRESCO_CONGELADO";
+    public const string Plaquetas = "PLAQUETAS";
+    public const string Crioprecipitado = "CRIOPRECIPITADO";
+    public static readonly string[] Todos = { Eritrocitos, PlasmaFrescoCongelado, Plaquetas, Crioprecipitado };
+}
