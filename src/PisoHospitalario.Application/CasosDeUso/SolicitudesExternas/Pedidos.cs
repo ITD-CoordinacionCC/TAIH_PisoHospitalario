@@ -72,7 +72,7 @@ public sealed class SolicitarMedicamentoHandler(IPisoEscritura db, IUsuarioActua
     }
 }
 
-/// <summary>CU 24: solicitar cirugía a Quirófano (su POST /api/externa/v1/solicitudes-cirugia).</summary>
+/// <summary>CU 24: solicitar cirugía a Quirófano (su POST /api/externa/v1/solicitudes-cirugia; claveOrigen evita duplicados al reintentar).</summary>
 public sealed record SolicitarCirugiaCommand(
     string FolioHospitalizacion, string ClaveProcedimiento, string Diagnostico, string? Cie10, string TipoCirugia,
     bool PacienteEmbarazada, bool RequiereSangre, string? ComponenteSangre, int? UnidadesSangre) : IRequest<SolicitudExternaDto>;
@@ -95,10 +95,11 @@ public sealed class SolicitarCirugiaHandler(IPisoEscritura db, IUsuarioActual us
         var solicitud = await solicitudes.CrearYEnviarAsync(new NuevaSolicitudExterna(
             PrefijosFolio.Cirugia, Modulos.Quirofano, TiposSolicitudExterna.Cirugia,
             "/api/externa/v1/solicitudes-cirugia", "/api/externa/v1/solicitudes-cirugia/{folio}",
-            (folio, _) => Sobres.Crear("solicitudCirugia", new
+            (folio, claveOrigen) => Sobres.Crear("solicitudCirugia", new
             {
                 moduloOrigen = Modulos.PisoHospitalario,
                 folioReferencia = folio,
+                claveOrigen,
                 pacienteUuid = h.PacienteUuid,
                 medicoSolicitanteUuid = usuario.PersonalUuid,
                 claveProcedimiento = request.ClaveProcedimiento,
