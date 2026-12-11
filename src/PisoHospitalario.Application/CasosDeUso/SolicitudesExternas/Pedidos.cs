@@ -49,6 +49,9 @@ public sealed class SolicitarMedicamentoHandler(IPisoEscritura db, IUsuarioActua
                 folioReferencia = folio,
                 tipoSolicitud = request.TipoSolicitud,
                 tipoReceta,
+                // Dosis unitaria: Farmacia pide el tipo de despacho y dónde se entrega (texto libre, la cama de Piso).
+                tipoDespacho = esDosisUnitaria ? "UNIDOSIS_SDU" : null,
+                camaOSala = esDosisUnitaria ? h.Cama?.Numero : null,
                 fechaEmision,
                 pacienteUuid = h.PacienteUuid,
                 habitacion = h.Cama?.Habitacion?.Numero,

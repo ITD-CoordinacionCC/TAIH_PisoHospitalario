@@ -55,4 +55,24 @@ public class FarmaciaPruebas
     {
         await Assert.ThrowsAsync<DatosInvalidosException>(() => PedirAsync("RECETA", "ESPECIAL"));
     }
+
+    [Fact]
+    public async Task DosisUnitaria_MandaTipoDespachoYCamaOSala()
+    {
+        var (_, a, ruta) = await PedirAsync("DOSIS_UNITARIA", null);
+
+        Assert.Equal("/api/despachos-hospitalarios", ruta);
+        Assert.Equal("UNIDOSIS_SDU", a.GetProperty("tipoDespacho").GetString());
+        Assert.Equal(a.GetProperty("cama").GetString(), a.GetProperty("camaOSala").GetString());
+        Assert.False(string.IsNullOrEmpty(a.GetProperty("camaOSala").GetString()));
+    }
+
+    [Fact]
+    public async Task Receta_NoMandaCamposDeDespacho()
+    {
+        var (_, a, _) = await PedirAsync("RECETA", null);
+
+        Assert.Equal(JsonValueKind.Null, a.GetProperty("tipoDespacho").ValueKind);
+        Assert.Equal(JsonValueKind.Null, a.GetProperty("camaOSala").ValueKind);
+    }
 }
