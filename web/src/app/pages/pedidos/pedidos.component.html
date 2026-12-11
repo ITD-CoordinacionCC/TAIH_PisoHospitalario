@@ -57,7 +57,7 @@
     <form (ngSubmit)="reportarFalla()">
       <div class="fila">
         <div class="campo"><label>Equipo</label><input name="eq" [(ngModel)]="falla.equipo" placeholder="Cama eléctrica, bomba de infusión…" /></div>
-        <div class="campo"><label>Cama</label><select name="cf" [(ngModel)]="falla.cama"><option value="">Sin cama</option>
+        <div class="campo"><label>Cama</label><select name="cf" [(ngModel)]="falla.cama"><option value="">Elige la cama…</option>
           @for (c of camas(); track c.cama) { <option [value]="c.cama">{{ c.cama }}</option> }</select></div>
       </div>
       <div class="fila">
@@ -66,8 +66,8 @@
         <div class="campo"><label>Prioridad</label><select name="pf" [(ngModel)]="falla.prioridad">@for (p of prioridades; track p) { <option [value]="p">{{ p | etiqueta }}</option> }</select></div>
       </div>
       <div class="campo"><label>Descripción de la falla</label><textarea name="df" [(ngModel)]="falla.descripcion"></textarea></div>
-      <button class="boton" [disabled]="!falla.equipo.trim() || !falla.descripcion.trim()">Reportar</button>
-      <p class="ayuda" style="margin-top: 8px">Si indicas cama, queda en mantenimiento hasta que Almacén cierre el reporte.</p>
+      <button class="boton" [disabled]="!falla.cama || !falla.equipo.trim() || !falla.descripcion.trim()">Reportar</button>
+      <p class="ayuda" style="margin-top: 8px">La cama queda en mantenimiento hasta que Almacén cierre el reporte con el equipo disponible.</p>
     </form>
   </section>
 </div>

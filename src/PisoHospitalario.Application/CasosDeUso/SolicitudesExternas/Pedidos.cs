@@ -144,26 +144,26 @@ public sealed class SolicitarInsumosHandler(IPisoEscritura db, IConfiguracionPis
         Busquedas.ValidarCatalogo(prioridad, Prioridades.Todos, "prioridad");
         Cama? cama = request.Cama is null ? null : await db.CamaPorNumeroAsync(request.Cama, ct);
 
-        // Formato acordado con Almacén: borradorId (se conserva al reintentar), área de Piso, prioridad y partidas.
-        // El folio, la habitación y la cama se quedan en Piso, ligados al folio que regresa Almacén.
+        // Formato de Almacén (JSON plano, sin data/attributes): borradorId (se conserva al reintentar), área de Piso,
+        // prioridad y partidas. El folio, la habitación y la cama se quedan en Piso, ligados al folio que regresa Almacén.
         // El solicitante va en el token.
         var solicitud = await solicitudes.CrearYEnviarAsync(new NuevaSolicitudExterna(
             PrefijosFolio.Requisicion, Modulos.Almacen, TiposSolicitudExterna.Insumos,
             "/api/solicitudes-insumos", "/api/solicitudes-insumos/{folio}/seguimiento",
-            (_, borradorId) => Sobres.Crear("solicitudInsumos", new
+            (_, borradorId) => new
             {
                 borradorId,
                 areaSolicitanteId = configuracion.AreaSolicitanteAlmacen,
                 moduloOrigen = Modulos.PisoHospitalario,
                 prioridad,
                 partidas = request.Partidas.Select(p => new { clave = p.ClaveArticulo, cantidad = p.CantidadSolicitada })
-            }),
+            },
             CamaId: cama?.Id), ct);
         return SolicitudExternaDto.Desde(solicitud);
     }
 }
 
-/// <summary>CU 42: reportar a Almacén una falla de habitación o de equipo. La cama queda en mantenimiento.</summary>
+/// <summary>CU 42: reportar a Almacén una falla de habitación o de equipo (su CU-50). La cama queda en mantenimiento.</summary>
 public sealed record ReportarFallaCommand(
     string? Cama, string Equipo, string? NumeroInventario, string? FolioEntrega, string Descripcion, string? Prioridad) : IRequest<SolicitudExternaDto>;
 
@@ -177,27 +177,28 @@ public sealed class ReportarFallaHandler(IPisoEscritura db, IUsuarioActual usuar
         var prioridad = request.Prioridad ?? Prioridades.Normal;
         Busquedas.ValidarCatalogo(prioridad, Prioridades.Todos, "prioridad");
 
-        Cama? cama = request.Cama is null ? null : await db.CamaPorNumeroAsync(request.Cama, ct);
+        // Almacén pide habitación y cama en todos los reportes.
+        Busquedas.Validar(!string.IsNullOrWhiteSpace(request.Cama), "CAMA_REQUERIDA", "Indica la cama donde está el equipo con falla.");
+        var cama = await db.CamaPorNumeroAsync(request.Cama!, ct);
         if (cama is { Estado: EstadosCama.Libre or EstadosCama.EnLimpieza }) cama.Estado = EstadosCama.EnMantenimiento;
 
-        // Ruta, JSON y estados por definir con Almacén: mientras tanto se simula.
+        // Formato del CU-50 de Almacén (JSON plano). Responde folio y estado ABIERTO; al cerrar, equipoDisponible.
         var solicitud = await solicitudes.CrearYEnviarAsync(new NuevaSolicitudExterna(
             PrefijosFolio.Mantenimiento, Modulos.Almacen, TiposSolicitudExterna.Falla,
             "/api/reportes-mantenimiento", "/api/reportes-mantenimiento/{folio}",
-            (folio, _) => Sobres.Crear("reporteMantenimiento", new
+            (folio, _) => new
             {
-                moduloOrigen = Modulos.PisoHospitalario,
                 folioReferencia = folio,
-                habitacion = cama?.Habitacion?.Numero,
-                cama = cama?.Numero,
+                habitacion = cama.Habitacion?.Numero,
+                cama = cama.Numero,
                 equipo = request.Equipo,
                 numeroInventario = request.NumeroInventario,
                 folioEntrega = request.FolioEntrega,
                 descripcion = request.Descripcion,
                 prioridad,
                 reportadoPorUuid = usuario.PersonalUuid
-            }),
-            CamaId: cama?.Id), ct);
+            },
+            CamaId: cama.Id), ct);
         return SolicitudExternaDto.Desde(solicitud);
     }
 }
