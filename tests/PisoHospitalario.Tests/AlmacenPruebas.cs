@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using PisoHospitalario.Application.CasosDeUso.SolicitudesExternas;
+using PisoHospitalario.Application.Comun;
 using PisoHospitalario.Domain.Constantes;
 using PisoHospitalario.Infrastructure.Integracion;
 using Xunit;
@@ -19,7 +20,8 @@ public class AlmacenPruebas
             .Handle(new SolicitarInsumosCommand("201-A", "URGENTE", [new PartidaInsumo("ALM-ROP-001", 4)]), default);
 
         var pedido = await e.Escritura.SolicitudesExternas.SingleAsync(s => s.FolioReferencia == resultado.FolioReferencia);
-        var atributos = JsonDocument.Parse(pedido.CuerpoJson!).RootElement.GetProperty("data").GetProperty("attributes");
+        // Almacén recibe JSON plano, sin data/attributes.
+        var atributos = JsonDocument.Parse(pedido.CuerpoJson!).RootElement;
 
         Assert.Equal(pedido.ClaveOrigen.ToString(), atributos.GetProperty("borradorId").GetString());
         Assert.Equal("AREA-PISO-01", atributos.GetProperty("areaSolicitanteId").GetString());
@@ -28,6 +30,32 @@ public class AlmacenPruebas
         Assert.Equal(4, atributos.GetProperty("partidas")[0].GetProperty("cantidad").GetInt32());
         Assert.False(atributos.TryGetProperty("cama", out _));
         Assert.Equal("201-A", (await e.Escritura.Camas.SingleAsync(c => c.Id == pedido.CamaId)).Numero);
+    }
+
+    [Fact]
+    public async Task ReportarFalla_MandaJsonPlanoConHabitacionCamaYQuienReporta()
+    {
+        var e = new Escenario();
+        var r = await new ReportarFallaHandler(e.Escritura, e.Usuario, e.Solicitudes)
+            .Handle(new ReportarFallaCommand("201-B", "Bomba de infusión", null, null, "El equipo no enciende.", null), default);
+
+        var pedido = await e.Escritura.SolicitudesExternas.SingleAsync(s => s.FolioReferencia == r.FolioReferencia);
+        var cuerpo = JsonDocument.Parse(pedido.CuerpoJson!).RootElement;
+        Assert.False(cuerpo.TryGetProperty("data", out _));
+        Assert.Equal(pedido.FolioReferencia, cuerpo.GetProperty("folioReferencia").GetString());
+        Assert.Equal("201", cuerpo.GetProperty("habitacion").GetString());
+        Assert.Equal("201-B", cuerpo.GetProperty("cama").GetString());
+        Assert.Equal(e.Usuario.PersonalUuid.ToString(), cuerpo.GetProperty("reportadoPorUuid").GetString());
+        Assert.StartsWith("MANT-", r.FolioExterno);
+        Assert.Equal(EstadosCama.EnMantenimiento, (await e.Escritura.Camas.SingleAsync(c => c.Numero == "201-B")).Estado);
+    }
+
+    [Fact]
+    public async Task ReportarFalla_SinCama_Responde400()
+    {
+        var e = new Escenario();
+        await Assert.ThrowsAsync<DatosInvalidosException>(() => new ReportarFallaHandler(e.Escritura, e.Usuario, e.Solicitudes)
+            .Handle(new ReportarFallaCommand(null, "Lámpara", null, null, "No prende.", null), default));
     }
 
     [Theory]

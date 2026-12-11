@@ -25,8 +25,8 @@ public sealed class ClienteModulosSimulado : IClienteModulos
             Modulos.Farmacia when ruta.StartsWith("/api/despachos-hospitalarios") => Sobre("despachoHospitalario", new { folioDespacho = $"FAR-DH-{anio}-{numero}", estado = "RECIBIDO" }),
             Modulos.Farmacia => Sobre("receta", new { folioReceta = $"FAR-RX-{anio}-{numero}", estado = "RECIBIDA" }),
             Modulos.Quirofano => Sobre("solicitudCirugia", new { folioSolicitud = $"QX-SOL-{anio}-{numero}", estado = "SOLICITADA", avisos = Array.Empty<string>() }),
-            Modulos.Almacen when ruta.Contains("mantenimiento") => Sobre("reporteMantenimiento", new { folioReporte = $"ALM-MT-{anio}-{numero}", estado = "ABIERTO" }),
-            Modulos.Almacen => Sobre("solicitudInsumos", new { folioSolicitud = $"ALM-SI-{anio}-{numero}", estado = "RECIBIDA" }),
+            Modulos.Almacen when ruta.Contains("mantenimiento") => new { folio = $"MANT-SIM-{anio}-{numero}", estado = "ABIERTO", equipoDisponible = (bool?)null, resolucion = (string?)null },
+            Modulos.Almacen => new { folio = $"ALM-SI-{anio}-{numero}", estado = "RECIBIDA" },
             Modulos.Imagenologia => Sobre("solicitudEstudio", new { folioSolicitud = $"IMG-{anio}-{numero}", estado = "SOLICITADA" }),
             Modulos.TrabajoSocial => Sobre("solicitudIntervencion", new { folioSolicitud = $"TS-SI-{anio}-{numero}", estado = "PENDIENTE" }),
             Modulos.ConsultaExterna => Sobre("solicitudCita", new { folioSolicitud = $"CE-SC-{anio}-{numero}", estado = "SOLICITADA" }),
@@ -72,7 +72,7 @@ public sealed class ClienteModulosSimulado : IClienteModulos
                 new { clave = "ALM-ROP-001", nombre = "Sábana clínica", unidad = "PIEZA" },
                 new { clave = "ALM-EQ-010", nombre = "Bomba de infusión", unidad = "EQUIPO" }
             }),
-            Modulos.Almacen when ruta.Contains("mantenimiento") => Sobre("reporteMantenimiento", new { estado = "CERRADO", equipoDisponible = true }),
+            Modulos.Almacen when ruta.Contains("mantenimiento") => new { folio = ruta.Split('/').Last(), estado = "CERRADO", equipoDisponible = true, resolucion = "Simulado: el equipo quedó disponible." },
             Modulos.Almacen => Sobre("seguimiento", new { estado = "SURTIDA" }),
             Modulos.Imagenologia when ruta.StartsWith("/api/catalogo/estudios") => new
             {
