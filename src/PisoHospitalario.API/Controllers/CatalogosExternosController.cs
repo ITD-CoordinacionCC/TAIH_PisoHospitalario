@@ -28,7 +28,7 @@ public sealed class CatalogosExternosController(ISender mediator) : ControllerBa
     /// <summary>CU 18: buscar medicamentos y material de curación (Farmacia).</summary>
     [HttpGet("medicamentos")]
     public Task<IActionResult> Medicamentos([FromQuery] string buscar, CancellationToken ct) =>
-        Consultar(Modulos.Farmacia, $"/api/medicamentos?buscar={Uri.EscapeDataString(buscar ?? string.Empty)}", ct);
+        Consultar(Modulos.Farmacia, $"/api/medicamentos?busqueda={Uri.EscapeDataString(buscar ?? string.Empty)}", ct);
 
     /// <summary>CU 18: existencias de un medicamento (Farmacia).</summary>
     [HttpGet("existencias")]

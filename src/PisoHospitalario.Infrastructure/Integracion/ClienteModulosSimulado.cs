@@ -22,6 +22,7 @@ public sealed class ClienteModulosSimulado : IClienteModulos
             Modulos.BancoSangre when ruta.Contains("/recepciones") => new { estado = "recibida" },
             Modulos.BancoSangre when ruta.Contains("reportes-eventos") => new { folio = $"EVT-SIM-{numero}", estado = "recibido" },
             Modulos.BancoSangre => new { folio = $"SOL-SIM-{anio}-{numero}", estado = "recibida" },
+            Modulos.Farmacia when ruta.StartsWith("/api/despachos-hospitalarios") => Sobre("despachoHospitalario", new { folioDespacho = $"FAR-DH-{anio}-{numero}", estado = "RECIBIDO" }),
             Modulos.Farmacia => Sobre("receta", new { folioReceta = $"FAR-RX-{anio}-{numero}", estado = "RECIBIDA" }),
             Modulos.Quirofano => Sobre("solicitudCirugia", new { folioSolicitud = $"QX-SOL-{anio}-{numero}", estado = "SOLICITADA", avisos = Array.Empty<string>() }),
             Modulos.Almacen when ruta.Contains("mantenimiento") => Sobre("reporteMantenimiento", new { folioReporte = $"ALM-MT-{anio}-{numero}", estado = "ABIERTO" }),

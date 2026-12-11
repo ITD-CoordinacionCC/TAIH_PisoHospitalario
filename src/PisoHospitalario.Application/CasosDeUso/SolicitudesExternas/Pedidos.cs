@@ -10,15 +10,19 @@ namespace PisoHospitalario.Application.CasosDeUso.SolicitudesExternas;
 public sealed record PartidaMedicamento(
     string ClaveMedicamento, string? Dosis, string? ViaAdministracion, int? FrecuenciaHoras, int? DuracionDias, int CantidadSolicitada);
 
-/// <summary>CU 19: solicitar medicamento o material de curación a Farmacia (FAR-3).</summary>
+/// <summary>
+/// CU 19: solicitar medicamento o material de curación a Farmacia.
+/// Receta y material de curación van a POST /api/recetas; la dosis unitaria va a POST /api/despachos-hospitalarios.
+/// </summary>
 public sealed record SolicitarMedicamentoCommand(
     string FolioHospitalizacion, string TipoSolicitud, string? CedulaProfesional, string? Prioridad,
-    IReadOnlyList<PartidaMedicamento> Partidas) : IRequest<SolicitudExternaDto>;
+    IReadOnlyList<PartidaMedicamento> Partidas, string? TipoReceta = null) : IRequest<SolicitudExternaDto>;
 
-public sealed class SolicitarMedicamentoHandler(IPisoEscritura db, IUsuarioActual usuario, IServicioSolicitudesExternas solicitudes)
+public sealed class SolicitarMedicamentoHandler(IPisoEscritura db, IUsuarioActual usuario, IReloj reloj, IServicioSolicitudesExternas solicitudes)
     : IRequestHandler<SolicitarMedicamentoCommand, SolicitudExternaDto>
 {
     private static readonly string[] Tipos = { "RECETA", "DOSIS_UNITARIA", "MATERIAL_CURACION" };
+    private static readonly string[] TiposReceta = { "ORDINARIA", "RESURTIBLE" };
 
     public async Task<SolicitudExternaDto> Handle(SolicitarMedicamentoCommand request, CancellationToken ct)
     {
@@ -29,20 +33,29 @@ public sealed class SolicitarMedicamentoHandler(IPisoEscritura db, IUsuarioActua
         Busquedas.ValidarCatalogo(prioridad, Prioridades.Todos, "prioridad");
         var h = await db.HospitalizacionActivaAsync(request.FolioHospitalizacion, ct);
         var esMaterial = request.TipoSolicitud == "MATERIAL_CURACION";
+        var esDosisUnitaria = request.TipoSolicitud == "DOSIS_UNITARIA";
+        var tipoReceta = esDosisUnitaria || esMaterial ? null : request.TipoReceta ?? "ORDINARIA";
+        if (tipoReceta is not null) Busquedas.ValidarCatalogo(tipoReceta, TiposReceta, "tipoReceta");
+        var fechaEmision = reloj.Ahora;
+        var (ruta, rutaConsulta, tipo) = esDosisUnitaria
+            ? ("/api/despachos-hospitalarios", "/api/despachos-hospitalarios/{folio}", "despachoHospitalario")
+            : ("/api/recetas", "/api/recetas/{folio}", "receta");
 
         var solicitud = await solicitudes.CrearYEnviarAsync(new NuevaSolicitudExterna(
-            PrefijosFolio.Medicamento, Modulos.Farmacia, TiposSolicitudExterna.Medicamento, "/api/recetas", "/api/recetas/{folio}",
-            (folio, _) => Sobres.Crear("receta", new
+            PrefijosFolio.Medicamento, Modulos.Farmacia, TiposSolicitudExterna.Medicamento, ruta, rutaConsulta,
+            (folio, _) => Sobres.Crear(tipo, new
             {
                 moduloOrigen = Modulos.PisoHospitalario,
                 folioReferencia = folio,
                 tipoSolicitud = request.TipoSolicitud,
+                tipoReceta,
+                fechaEmision,
                 pacienteUuid = h.PacienteUuid,
                 habitacion = h.Cama?.Habitacion?.Numero,
                 cama = h.Cama?.Numero,
                 solicitanteUuid = usuario.PersonalUuid,
-                medicoSolicitanteUuid = esMaterial ? null : usuario.PersonalUuid,
-                cedulaProfesional = esMaterial ? null : request.CedulaProfesional,
+                medicoPersonalUuid = esMaterial ? null : usuario.PersonalUuid,
+                cedulaMedico = esMaterial ? null : request.CedulaProfesional,
                 prioridad,
                 partidas = request.Partidas.Select(p => new
                 {

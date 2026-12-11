@@ -12,6 +12,9 @@
         <p class="ayuda">Medicamento o material de curación a Farmacia.</p>
         <div class="fila">
           <div class="campo"><label>Tipo</label><select name="ts" [(ngModel)]="farmacia.tipoSolicitud">@for (x of c.tiposSolicitudFarmacia; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+          @if (farmacia.tipoSolicitud === 'RECETA') {
+            <div class="campo"><label>Tipo de receta</label><select name="tr" [(ngModel)]="farmacia.tipoReceta"><option value="ORDINARIA">Ordinaria</option><option value="RESURTIBLE">Resurtible</option></select></div>
+          }
           <div class="campo"><label>Cédula profesional</label><input name="ced" [(ngModel)]="farmacia.cedulaProfesional" [disabled]="farmacia.tipoSolicitud === 'MATERIAL_CURACION'" /></div>
           <div class="campo"><label>Prioridad</label><select name="pf" [(ngModel)]="farmacia.prioridad">@for (x of c.prioridades; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
         </div>
