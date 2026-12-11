@@ -1,0 +1,53 @@
+<div class="fila" style="justify-content: space-between; align-items: flex-start">
+  <div>
+    <h1>Tablero de la planta</h1>
+    <p class="subtitulo">Resumen de camas, pacientes y pendientes.</p>
+  </div>
+  <button class="boton secundario" (click)="cargar()">Actualizar</button>
+</div>
+
+@if (tablero(); as t) {
+  <div class="indicadores">
+    <a class="indicador" routerLink="/pacientes"><span>{{ t.pacientesHospitalizados }}</span>Pacientes hospitalizados</a>
+    <a class="indicador" routerLink="/solicitudes"><span>{{ t.solicitudesCamaPendientes }}</span>Solicitudes de cama pendientes</a>
+    <a class="indicador" routerLink="/pedidos"><span>{{ t.pedidosSinEnviar }}</span>Pedidos sin enviar</a>
+    @if (ocupacion(); as o) {
+      <a class="indicador" routerLink="/camas"><span>{{ o.porcentajeOcupacion | number: '1.0-1' }}%</span>Ocupación ({{ o.ocupadas }} de {{ o.totalCamas }})</a>
+    }
+  </div>
+
+  <div class="rejilla">
+    <section class="tarjeta">
+      <h2>Camas por estado</h2>
+      <table>
+        <tbody>
+          @for (c of t.camasPorEstado; track c.clave) {
+            <tr><td><span class="chip" [class]="c.clave">{{ c.clave | etiqueta }}</span></td><td style="text-align: right"><strong>{{ c.total }}</strong></td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    @if (ocupacion(); as o) {
+      <section class="tarjeta">
+        <h2>Ocupación por habitación</h2>
+        @for (h of o.porHabitacion; track h.habitacion) {
+          <div class="barra">
+            <span>Hab. {{ h.habitacion }}</span>
+            <div class="pista"><div class="relleno" [style.width.%]="h.camas ? (h.ocupadas * 100) / h.camas : 0"></div></div>
+            <span>{{ h.ocupadas }}/{{ h.camas }}</span>
+          </div>
+        }
+      </section>
+    }
+
+    <section class="tarjeta">
+      <h2>Alertas de signos vitales (24 h)</h2>
+      @for (a of t.alertasUltimas24Horas; track $index) {
+        <p><strong>Hab. {{ a.habitacion }} · {{ a.cama }}</strong> &nbsp;<small>{{ a.fechaToma | date: 'dd/MM HH:mm' }}</small><br /><span class="alerta">{{ a.alertas }}</span></p>
+      } @empty {
+        <p class="vacio">Sin alertas.</p>
+      }
+    </section>
+  </div>
+}

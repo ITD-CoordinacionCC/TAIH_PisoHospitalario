@@ -1,0 +1,84 @@
+<div class="fila" style="justify-content: space-between; align-items: flex-start">
+  <div>
+    <h1>Solicitudes de cama</h1>
+    <p class="subtitulo">Pacientes que mandan Urgencias, Consulta Externa y Quirófano.</p>
+  </div>
+  <div class="acciones">
+    <button class="boton secundario" (click)="cargar()">Actualizar</button>
+    <button class="boton" (click)="mostrarNueva.set(!mostrarNueva())">{{ mostrarNueva() ? 'Cerrar' : 'Registrar solicitud' }}</button>
+  </div>
+</div>
+
+@if (mostrarNueva()) {
+  <section class="tarjeta">
+    <h2>Nueva solicitud de cama</h2>
+    <p class="ayuda">Normalmente la manda otro módulo por la API. Aquí se puede registrar a mano para probar.</p>
+    <form (ngSubmit)="crear()">
+      <div class="fila">
+        <div class="campo"><label>Módulo que envía</label>
+          <select name="mod" [(ngModel)]="nueva.moduloOrigen">@for (m of catalogos.modulosOrigen; track m) { <option>{{ m }}</option> }</select></div>
+        <div class="campo"><label>Folio del módulo</label><input name="fr" [(ngModel)]="nueva.folioReferencia" required /></div>
+        <div class="campo"><label>Servicio</label>
+          <select name="srv" [(ngModel)]="nueva.servicio">@for (s of catalogos.servicios; track s) { <option [value]="s">{{ s | etiqueta }}</option> }</select></div>
+        <div class="campo"><label>Prioridad</label>
+          <select name="pr" [(ngModel)]="nueva.prioridad">@for (p of catalogos.prioridades; track p) { <option [value]="p">{{ p | etiqueta }}</option> }</select></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label>Paciente (pacienteUuid)</label><input name="pac" class="mono" [(ngModel)]="nueva.pacienteUuid" required /></div>
+        <div class="campo"><label>Ingreso estimado</label><input name="fecha" type="datetime-local" [(ngModel)]="nueva.fechaIngresoEstimada" required /></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label>Diagnóstico de ingreso</label><input name="dx" [(ngModel)]="nueva.diagnosticoIngreso" placeholder="J18.9 Neumonía" /></div>
+        <div class="campo"><label>Motivo</label><input name="mot" [(ngModel)]="nueva.motivo" /></div>
+      </div>
+      <button class="boton">Registrar</button>
+    </form>
+  </section>
+}
+
+<div class="pestanas">
+  @for (e of estados; track e) {
+    <a href="" [class.activo]="estado() === e" (click)="$event.preventDefault(); cambiarEstado(e)">{{ e | etiqueta }}</a>
+  }
+</div>
+
+<section class="tarjeta">
+  <table>
+    <thead>
+      <tr><th>Folio</th><th>Origen</th><th>Servicio</th><th>Prioridad</th><th>Solicitada</th><th>Cama</th><th>Estado</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+      @for (r of reservas(); track r.folioReserva) {
+        <tr>
+          <td><strong>{{ r.folioReserva }}</strong><br /><small class="mono">{{ r.folioReferencia }}</small></td>
+          <td>{{ r.moduloOrigen }}</td>
+          <td>{{ r.servicio | etiqueta }}</td>
+          <td><span class="chip" [class]="r.prioridad">{{ r.prioridad | etiqueta }}</span></td>
+          <td>{{ r.fechaSolicitud | date: 'dd/MM/yy HH:mm' }}</td>
+          <td>{{ r.cama ?? '—' }}</td>
+          <td><span class="chip" [class]="r.estado">{{ r.estado | etiqueta }}</span>
+            @if (r.motivoRechazo) { <br /><small>{{ r.motivoRechazo }}</small> }</td>
+          <td>
+            @if (r.estado === 'SOLICITADA') {
+              <div class="acciones">
+                <select [(ngModel)]="camaElegida[r.folioReserva]">
+                  <option value="">Elige cama libre…</option>
+                  @for (c of libres(); track c.cama) { <option [value]="c.cama">{{ c.cama }}</option> }
+                </select>
+                <button class="boton chico" [disabled]="!camaElegida[r.folioReserva]" (click)="asignar(r)">Asignar</button>
+                <button class="boton chico peligro" (click)="rechazar(r)">Rechazar</button>
+              </div>
+            } @else if (r.estado === 'ASIGNADA') {
+              <div class="acciones">
+                <button class="boton chico exito" (click)="ingresar(r)">Registrar ingreso</button>
+                <button class="boton chico peligro" (click)="rechazar(r)">Rechazar</button>
+              </div>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="8" class="vacio">No hay solicitudes en este estado.</td></tr>
+      }
+    </tbody>
+  </table>
+</section>

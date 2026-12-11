@@ -1,0 +1,28 @@
+<div class="fondo">
+  <form class="caja" (ngSubmit)="entrar()">
+    <div class="encabezado">
+      <span class="logo">PH</span>
+      <div>
+        <h1>Piso Hospitalario</h1>
+        <p class="subtitulo">Inicia sesión para continuar</p>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" name="nombre" [(ngModel)]="forma.nombre" required placeholder="Ej. Ana Ruiz" />
+    </div>
+    <div class="campo">
+      <label for="rol">Rol</label>
+      <select id="rol" name="rol" [(ngModel)]="forma.rol">
+        @for (r of roles; track r.valor) {
+          <option [value]="r.valor">{{ r.nombre }}</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label for="uuid">Identificador de personal (personalUuid)</label>
+      <input id="uuid" name="uuid" class="mono" [(ngModel)]="forma.personalUuid" />
+    </div>
+    <button class="boton" type="submit" [disabled]="!forma.nombre.trim()">Entrar</button>
+  </form>
+</div>

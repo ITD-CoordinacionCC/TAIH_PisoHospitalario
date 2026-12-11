@@ -1,0 +1,53 @@
+<div class="rejilla">
+  <section class="tarjeta">
+    <h2>Emitir indicación médica</h2>
+    <form (ngSubmit)="emitir()">
+      <div class="campo"><label>Indicación</label><textarea name="desc" [(ngModel)]="descripcion" placeholder="Ej. Reposo relativo, control de líquidos"></textarea></div>
+      <button class="boton" [disabled]="!descripcion.trim()">Emitir</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Indicar procedimiento</h2>
+    <form (ngSubmit)="indicarProcedimiento()">
+      <div class="campo"><label>Procedimiento</label><input name="proc" [(ngModel)]="procedimiento" placeholder="Ej. Curación de herida" /></div>
+      <button class="boton" [disabled]="!procedimiento.trim()">Indicar</button>
+    </form>
+    @for (p of procedimientos(); track p.id) {
+      <p><strong>{{ p.descripcion }}</strong> <small>{{ p.fechaIndicado | date: 'dd/MM HH:mm' }}</small><br />
+        @if (p.fechaRealizado) {
+          <span class="chip REALIZADO">Realizado {{ p.fechaRealizado | date: 'dd/MM HH:mm' }}</span> {{ p.observaciones }}
+        } @else {
+          <button class="boton chico exito" (click)="realizado(p)">Registrar como realizado</button>
+        }
+      </p>
+    }
+  </section>
+</div>
+
+<section class="tarjeta">
+  <h2>Indicaciones</h2>
+  <table>
+    <thead><tr><th>Indicación</th><th>Desde</th><th>Estado</th><th>Justificación</th><th></th></tr></thead>
+    <tbody>
+      @for (i of indicaciones(); track i.id) {
+        <tr>
+          <td>{{ i.descripcion }}</td>
+          <td>{{ i.fechaInicio | date: 'dd/MM/yy HH:mm' }}</td>
+          <td><span class="chip" [class]="i.estado">{{ i.estado | etiqueta }}</span></td>
+          <td>{{ i.justificacion ?? '' }}</td>
+          <td>
+            @if (i.estado !== 'SUSPENDIDA') {
+              <div class="acciones">
+                <button class="boton chico secundario" (click)="modificar(i)">Modificar</button>
+                <button class="boton chico peligro" (click)="suspender(i)">Suspender</button>
+              </div>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="vacio">Sin indicaciones.</td></tr>
+      }
+    </tbody>
+  </table>
+</section>

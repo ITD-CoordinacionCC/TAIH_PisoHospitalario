@@ -58,6 +58,18 @@ Replicación transaccional de SQL Server: cada cambio en `hospital_piso` se copi
 3. Clic derecho en la publicación → **Nuevas suscripciones** → mismo servidor → base nueva `hospital_piso_lectura` → suscripción de inserción (push) → inicializar inmediatamente.
 4. Prueba: inserta en `hospital_piso` y en unos segundos aparece en `hospital_piso_lectura`.
 
+## Interfaz (Angular)
+
+La carpeta `web/` tiene las pantallas del módulo, hechas en Angular. Con la API prendida:
+
+```powershell
+cd web
+npm install
+npm start
+```
+
+Se abre en `http://localhost:4200`. Ver `web/README.md`.
+
 ## Llamadas a otros módulos
 
 Cada módulo se configura en `appsettings.json → Modulos` con `Modo`:

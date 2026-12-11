@@ -1,0 +1,85 @@
+<h1>Agenda médica</h1>
+<p class="subtitulo">Pases de visita, procedimientos, estudios e interconsultas del piso.</p>
+
+<div class="rejilla">
+  <section class="tarjeta">
+    <h2>Horario del médico en piso</h2>
+    <form (ngSubmit)="registrarHorario()">
+      <div class="campo"><label>Médico (personalUuid)</label><input name="med" class="mono" [(ngModel)]="medicoUuid" /></div>
+      <div class="fila">
+        <div class="campo"><label>Fecha</label><input name="hf" type="date" [(ngModel)]="horario.fecha" /></div>
+        <div class="campo"><label>Entrada</label><input name="hi" type="time" [(ngModel)]="horario.horaInicio" /></div>
+        <div class="campo"><label>Salida</label><input name="hs" type="time" [(ngModel)]="horario.horaFin" /></div>
+      </div>
+      <button class="boton">Registrar horario</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Programar evento</h2>
+    <form (ngSubmit)="programar()">
+      <div class="fila">
+        <div class="campo"><label>Paciente</label>
+          <select name="pac" [(ngModel)]="evento.folio"><option value="">Elige…</option>
+            @for (p of pacientes(); track p.folioHospitalizacion) { <option [value]="p.folioHospitalizacion">{{ p.cama }} · {{ p.folioHospitalizacion }}</option> }</select></div>
+        <div class="campo"><label>Tipo</label><select name="tipo" [(ngModel)]="evento.tipo">@for (t of tipos; track t) { <option [value]="t">{{ t | etiqueta }}</option> }</select></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label>Fecha y hora</label><input name="fp" type="datetime-local" [(ngModel)]="evento.fechaProgramada" /></div>
+        <div class="campo" style="max-width: 120px"><label>Minutos</label><input name="dm" type="number" [(ngModel)]="evento.duracionMinutos" /></div>
+      </div>
+      <div class="campo"><label>Descripción</label><input name="ds" [(ngModel)]="evento.descripcion" /></div>
+      <button class="boton" [disabled]="!evento.folio || !evento.descripcion.trim()">Programar</button>
+      <p class="ayuda" style="margin-top: 8px">El evento debe caer dentro del horario registrado del médico y no empalmarse con otro.</p>
+    </form>
+  </section>
+</div>
+
+<section class="tarjeta">
+  <form class="fila" (ngSubmit)="cargar()">
+    <div class="campo" style="max-width: 200px"><label>Día</label><input name="dia" type="date" [(ngModel)]="fecha" /></div>
+    <button class="boton" style="margin-bottom: 10px">Ver agenda del piso</button>
+    <button class="boton secundario" type="button" style="margin-bottom: 10px" (click)="consultarMedico()">Ver agenda del médico</button>
+  </form>
+
+  <table>
+    <thead><tr><th>Hora</th><th>Cama</th><th>Tipo</th><th>Descripción</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      @for (e of eventos(); track e.id) {
+        <tr>
+          <td><strong>{{ e.fechaProgramada | date: 'HH:mm' }}</strong> <small>({{ e.duracionMinutos }} min)</small></td>
+          <td>{{ e.cama }}</td>
+          <td>{{ e.tipo | etiqueta }}</td>
+          <td>{{ e.descripcion }}
+            @if (e.motivoCambio) { <br /><small>Cambio: {{ e.motivoCambio }}</small> }
+            @if (e.observaciones) { <br /><small>{{ e.observaciones }}</small> }</td>
+          <td><span class="chip" [class]="e.estado">{{ e.estado | etiqueta }}</span></td>
+          <td>
+            @if (e.estado === 'PROGRAMADO') {
+              <div class="acciones">
+                <button class="boton chico exito" (click)="realizado(e)">Realizado</button>
+                <button class="boton chico secundario" (click)="reprogramar(e)">Reprogramar</button>
+                <button class="boton chico peligro" (click)="cancelar(e)">Cancelar</button>
+              </div>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="vacio">No hay eventos ese día.</td></tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+@if (agendaMedico(); as a) {
+  <section class="tarjeta">
+    <h2>Agenda del médico · {{ a.fecha }}</h2>
+    <p><strong>Horario:</strong>
+      @for (h of a.horarios; track h.id) { {{ h.horaInicio.slice(0, 5) }} a {{ h.horaFin.slice(0, 5) }} } @empty { sin horario registrado }</p>
+    @for (e of a.eventos; track e.id) {
+      <p>{{ e.fechaProgramada | date: 'HH:mm' }} · {{ e.tipo | etiqueta }} · Cama {{ e.cama }} · {{ e.descripcion }} <span class="chip" [class]="e.estado">{{ e.estado | etiqueta }}</span></p>
+    } @empty {
+      <p class="vacio">Sin eventos.</p>
+    }
+  </section>
+}

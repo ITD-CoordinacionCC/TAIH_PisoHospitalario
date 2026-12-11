@@ -1,0 +1,60 @@
+<div class="rejilla">
+  <section class="tarjeta">
+    <h2>Registrar signos vitales</h2>
+    <form (ngSubmit)="guardar()">
+      <div class="fila">
+        <div class="campo"><label>Presión sistólica</label><input name="ps" type="number" [(ngModel)]="forma.presionSistolica" /></div>
+        <div class="campo"><label>Presión diastólica</label><input name="pd" type="number" [(ngModel)]="forma.presionDiastolica" /></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label>Frec. cardiaca (lpm)</label><input name="fc" type="number" [(ngModel)]="forma.frecuenciaCardiaca" /></div>
+        <div class="campo"><label>Frec. respiratoria (rpm)</label><input name="fr" type="number" [(ngModel)]="forma.frecuenciaRespiratoria" /></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label>Temperatura (°C)</label><input name="t" type="number" step="0.1" [(ngModel)]="forma.temperaturaC" /></div>
+        <div class="campo"><label>Saturación O₂ (%)</label><input name="sat" type="number" [(ngModel)]="forma.saturacionO2" /></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label>Peso (kg)</label><input name="peso" type="number" step="0.1" [(ngModel)]="forma.pesoKg" /></div>
+        <div class="campo"><label>Talla (cm)</label><input name="talla" type="number" [(ngModel)]="forma.tallaCm" /></div>
+      </div>
+      <button class="boton">Registrar</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Gráfica</h2>
+    @if (signos().length) {
+      <p class="ayuda"><span style="color:#dc2626">■</span> Temperatura (34–41 °C) · <span style="color:#2563eb">■</span> Frec. cardiaca (40–160) · <span style="color:#16a34a">■</span> Saturación (80–100 %)</p>
+      <svg viewBox="0 0 600 160" style="width: 100%; background: #f8fafc; border-radius: 8px">
+        <polyline [attr.points]="puntos('temperaturaC', 34, 41)" fill="none" stroke="#dc2626" stroke-width="2" />
+        <polyline [attr.points]="puntos('frecuenciaCardiaca', 40, 160)" fill="none" stroke="#2563eb" stroke-width="2" />
+        <polyline [attr.points]="puntos('saturacionO2', 80, 100)" fill="none" stroke="#16a34a" stroke-width="2" />
+      </svg>
+    } @else {
+      <p class="vacio">Aún no hay registros.</p>
+    }
+  </section>
+</div>
+
+<section class="tarjeta">
+  <h2>Registros</h2>
+  <table>
+    <thead><tr><th>Fecha</th><th>TA</th><th>FC</th><th>FR</th><th>Temp.</th><th>SatO₂</th><th>Alertas</th></tr></thead>
+    <tbody>
+      @for (s of signos(); track s.id) {
+        <tr>
+          <td>{{ s.fechaToma | date: 'dd/MM HH:mm' }}</td>
+          <td>{{ s.presionSistolica }}/{{ s.presionDiastolica }}</td>
+          <td>{{ s.frecuenciaCardiaca }}</td>
+          <td>{{ s.frecuenciaRespiratoria }}</td>
+          <td>{{ s.temperaturaC }} °C</td>
+          <td>{{ s.saturacionO2 }} %</td>
+          <td class="alerta">{{ s.alertas.join(', ') }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7" class="vacio">Sin registros.</td></tr>
+      }
+    </tbody>
+  </table>
+</section>

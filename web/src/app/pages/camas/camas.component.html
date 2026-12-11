@@ -1,0 +1,50 @@
+<div class="fila" style="justify-content: space-between; align-items: flex-start">
+  <div>
+    <h1>Mapa de camas</h1>
+    <p class="subtitulo">Disponibilidad del piso. Cambia el estado de una cama desde su tarjeta.</p>
+  </div>
+  <button class="boton secundario" (click)="cargar()">Actualizar</button>
+</div>
+
+<div class="filtros">
+  <button class="boton chico" [class.secundario]="filtro() !== ''" (click)="filtro.set('')">Todas ({{ camas().length }})</button>
+  @for (e of estados; track e) {
+    <button class="boton chico" [class.secundario]="filtro() !== e" (click)="filtro.set(e)">{{ e | etiqueta }} ({{ contar(e) }})</button>
+  }
+</div>
+
+<div class="habitaciones">
+  @for (h of habitaciones(); track h.habitacion) {
+    <section class="tarjeta habitacion">
+      <h2>Habitación {{ h.habitacion }}</h2>
+      @for (c of h.camas; track c.cama) {
+        <div class="cama" [class]="'cama ' + c.estado">
+          <div class="fila" style="justify-content: space-between; align-items: center">
+            <strong>{{ c.cama }}</strong>
+            <span class="chip" [class]="c.estado">{{ c.estado | etiqueta }}</span>
+          </div>
+          <div class="fila" style="margin-top: 8px; align-items: center">
+            <select #estado [value]="c.estado" [disabled]="c.estado === 'OCUPADA'">
+              @for (e of estados; track e) {
+                @if (e !== 'OCUPADA') { <option [value]="e">{{ e | etiqueta }}</option> }
+              }
+            </select>
+            <button class="boton chico" [disabled]="c.estado === 'OCUPADA'" (click)="cambiarEstado(c, estado.value)">Cambiar</button>
+            <button class="boton chico peligro" [disabled]="c.estado === 'OCUPADA'" (click)="darDeBaja(c)">Baja</button>
+          </div>
+        </div>
+      }
+    </section>
+  } @empty {
+    <p class="vacio">No hay camas con ese estado.</p>
+  }
+</div>
+
+<section class="tarjeta" style="max-width: 560px">
+  <h2>Registrar habitación</h2>
+  <form class="fila" (ngSubmit)="registrarHabitacion()">
+    <div class="campo"><label>Número</label><input name="hab" [(ngModel)]="nueva.habitacion" placeholder="301" required /></div>
+    <div class="campo"><label>Camas (separadas por coma)</label><input name="camas" [(ngModel)]="nueva.camas" placeholder="301-A, 301-B" required /></div>
+    <button class="boton" style="margin-bottom: 10px" [disabled]="!nueva.habitacion || !nueva.camas">Registrar</button>
+  </form>
+</section>

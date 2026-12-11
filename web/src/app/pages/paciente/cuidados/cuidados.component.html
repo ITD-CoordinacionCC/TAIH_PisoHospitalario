@@ -1,0 +1,73 @@
+<div class="rejilla">
+  <section class="tarjeta">
+    <h2>Dieta</h2>
+    <form (ngSubmit)="asignarDieta()">
+      <div class="fila">
+        <div class="campo"><label>Tipo de dieta</label><input name="td" [(ngModel)]="dieta.tipoDieta" placeholder="Blanda, líquida, diabética…" /></div>
+        <div class="campo"><label>Indicaciones</label><input name="ind" [(ngModel)]="dieta.indicaciones" /></div>
+      </div>
+      <button class="boton" [disabled]="!dieta.tipoDieta.trim()">Asignar</button>
+    </form>
+    @for (d of dietas(); track d.id) {
+      <p><strong>{{ d.tipoDieta }}</strong> {{ d.indicaciones }} <span class="chip" [class]="d.estado">{{ d.estado | etiqueta }}</span>
+        @if (d.estado === 'ACTIVA') { <button class="boton chico peligro" (click)="suspenderDieta(d)">Suspender</button> }</p>
+    }
+  </section>
+
+  <section class="tarjeta">
+    <h2>Tolerancia a alimentos</h2>
+    <form (ngSubmit)="registrarConsumo()">
+      <div class="fila">
+        <div class="campo"><label>Comida</label><select name="com" [(ngModel)]="consumo.comida">@for (x of c.comidas; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+        <div class="campo"><label>% consumido</label><input name="pc" type="number" min="0" max="100" [(ngModel)]="consumo.porcentajeConsumido" /></div>
+        <div class="campo"><label>Tolerancia</label><select name="tol" [(ngModel)]="consumo.tolerancia">@for (x of c.tolerancias; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+      </div>
+      <div class="campo"><label>Observaciones</label><input name="obs" [(ngModel)]="consumo.observaciones" /></div>
+      <button class="boton">Registrar</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Cuidados de enfermería</h2>
+    <form (ngSubmit)="registrarCuidado()">
+      <div class="campo"><label>Cuidado</label><select name="tc" [(ngModel)]="cuidado.tipo">@for (x of c.tiposCuidado; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+      <div class="campo"><label>Observaciones</label><input name="obsc" [(ngModel)]="cuidado.observaciones" /></div>
+      <button class="boton">Registrar</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Escala de riesgo</h2>
+    <p class="ayuda">Caídas: escala de Morse (0 a 125). Úlceras: escala de Braden (6 a 23).</p>
+    <form class="fila" (ngSubmit)="evaluarRiesgo()">
+      <div class="campo"><label>Riesgo</label><select name="tr" [(ngModel)]="riesgo.tipo">@for (x of c.tiposRiesgo; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+      <div class="campo"><label>Puntaje</label><input name="pt" type="number" [(ngModel)]="riesgo.puntaje" /></div>
+      <button class="boton" style="margin-bottom: 10px">Evaluar</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Valoración postoperatoria</h2>
+    <form (ngSubmit)="valorar()">
+      <div class="fila">
+        <div class="campo"><label>Dolor (0 a 10)</label><input name="dol" type="number" min="0" max="10" [(ngModel)]="valoracion.escalaDolor" /></div>
+        <div class="campo"><label>Conciencia</label><select name="nc" [(ngModel)]="valoracion.nivelConciencia"><option>ALERTA</option><option>SOMNOLIENTO</option><option>ESTUPOROSO</option></select></div>
+      </div>
+      <div class="campo"><label>Estado de la herida</label><input name="her" [(ngModel)]="valoracion.estadoHerida" placeholder="Limpia, sin sangrado" /></div>
+      <label style="font-size: 14px"><input type="checkbox" name="comp" [(ngModel)]="valoracion.hayComplicacion" /> Hay complicación</label>
+      @if (valoracion.hayComplicacion) {
+        <div class="campo"><label>Complicación</label><input name="dcomp" [(ngModel)]="valoracion.descripcionComplicacion" /></div>
+      }
+      <div style="margin-top: 10px"><button class="boton" [disabled]="!valoracion.estadoHerida.trim()">Registrar</button></div>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Registrado en esta sesión</h2>
+    @for (r of registros(); track r.id) {
+      <p><small>{{ r.fecha | date: 'dd/MM HH:mm' }}</small> <strong>{{ r.tipo | etiqueta }}</strong><br />{{ r.detalle }}</p>
+    } @empty {
+      <p class="vacio">Lo que registres aparece aquí.</p>
+    }
+  </section>
+</div>

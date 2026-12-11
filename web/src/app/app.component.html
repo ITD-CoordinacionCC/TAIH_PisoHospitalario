@@ -1,0 +1,36 @@
+@if (usuarios.usuario(); as u) {
+  <div class="marco">
+    <aside class="lateral">
+      <div class="marca">
+        <span class="logo">PH</span>
+        <div>
+          <strong>Piso Hospitalario</strong>
+          <small>Sistema Hospitalario</small>
+        </div>
+      </div>
+      <nav>
+        @for (m of menu; track m.ruta) {
+          <a [routerLink]="m.ruta" routerLinkActive="activo"><span class="icono">{{ m.icono }}</span>{{ m.texto }}</a>
+        }
+      </nav>
+    </aside>
+    <div class="contenido">
+      <header class="superior">
+        <span></span>
+        <div class="sesion">
+          <span><strong>{{ u.nombre }}</strong> · {{ nombreRol(u.rol) }}</span>
+          <button class="boton secundario chico" (click)="salir()">Cerrar sesión</button>
+        </div>
+      </header>
+      <main>
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+} @else {
+  <router-outlet />
+}
+
+@if (notificacion.actual(); as n) {
+  <div class="aviso" [class.error]="n.tipo === 'error'" (click)="notificacion.cerrar()">{{ n.texto }}</div>
+}

@@ -1,0 +1,9 @@
+.filtros { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.habitaciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.habitacion { margin-bottom: 0; }
+.cama { border: 1px solid #e2e8f0; border-left: 5px solid #94a3b8; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+.cama.LIBRE { border-left-color: #16a34a; }
+.cama.OCUPADA { border-left-color: #2563eb; }
+.cama.EN_LIMPIEZA { border-left-color: #d97706; }
+.cama.EN_MANTENIMIENTO { border-left-color: #dc2626; }
+select { flex: 1; padding: 5px 8px; font-size: 13px; }

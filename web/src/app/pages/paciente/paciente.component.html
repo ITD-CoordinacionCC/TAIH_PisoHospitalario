@@ -1,0 +1,24 @@
+<a routerLink="/pacientes" class="regreso">← Pacientes</a>
+<div class="tarjeta encabezado-paciente">
+  <div>
+    <h1>{{ folio() }}</h1>
+    @if (hospitalizacion(); as h) {
+      <p class="subtitulo" style="margin: 0">
+        Habitación <strong>{{ h.habitacion }}</strong> · Cama <strong>{{ h.cama }}</strong> · {{ h.servicio | etiqueta }} ·
+        Ingreso {{ h.fechaIngreso | date: 'dd/MM/yy HH:mm' }}<br />
+        Paciente <span class="mono">{{ h.pacienteUuid }}</span>
+      </p>
+    } @else {
+      <p class="subtitulo" style="margin: 0">Paciente egresado o folio no encontrado entre los hospitalizados.</p>
+    }
+  </div>
+  @if (hospitalizacion(); as h) { <span class="chip" [class]="h.estado">{{ h.estado | etiqueta }}</span> }
+</div>
+
+<nav class="pestanas">
+  @for (p of pestanas; track p.ruta) {
+    <a [routerLink]="p.ruta" routerLinkActive="activo">{{ p.texto }}</a>
+  }
+</nav>
+
+<router-outlet />

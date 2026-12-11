@@ -1,0 +1,73 @@
+<h2>Estancia</h2>
+<div class="rejilla">
+  <section class="tarjeta">
+    <h3>Trasladar de cama</h3>
+    <form (ngSubmit)="trasladar()">
+      <div class="campo"><label>Cama destino</label>
+        <select name="cd" [(ngModel)]="traslado.camaDestino"><option value="">Elige cama libre…</option>
+          @for (x of libres(); track x.cama) { <option [value]="x.cama">{{ x.cama }}</option> }</select></div>
+      <div class="campo"><label>Motivo</label><input name="mt" [(ngModel)]="traslado.motivo" /></div>
+      <button class="boton" [disabled]="!traslado.camaDestino">Trasladar</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h3>Asignar enfermera</h3>
+    <form (ngSubmit)="asignarEnfermera()">
+      <div class="campo"><label>Enfermera</label>
+        <select name="enf" [(ngModel)]="enfermera.enfermeraUuid"><option value="">Elige…</option>
+          @for (e of enfermeras(); track e.personalUuid) { <option [value]="e.personalUuid">{{ e.nombre }}</option> }</select></div>
+      <div class="fila">
+        <div class="campo"><label>Turno</label><select name="tur" [(ngModel)]="enfermera.turno">@for (t of c.turnos; track t) { <option [value]="t">{{ t | etiqueta }}</option> }</select></div>
+        <div class="campo"><label>Fecha</label><input name="fe" type="date" [(ngModel)]="enfermera.fecha" /></div>
+      </div>
+      <button class="boton" [disabled]="!enfermera.enfermeraUuid">Asignar</button>
+    </form>
+  </section>
+</div>
+
+<h2>Egreso</h2>
+<div class="rejilla">
+  <section class="tarjeta">
+    <h3>Resumen de alta</h3>
+    <form (ngSubmit)="guardarResumen()">
+      <div class="campo"><label>Resumen de la estancia</label><textarea name="res" [(ngModel)]="resumen.resumen"></textarea></div>
+      <div class="campo"><label>Indicaciones para casa</label><textarea name="ic" [(ngModel)]="resumen.indicacionesCasa"></textarea></div>
+      <button class="boton" [disabled]="!resumen.resumen.trim()">Guardar</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h3>Cita de seguimiento (Consulta Externa)</h3>
+    <form (ngSubmit)="pedirCita()">
+      <div class="fila">
+        <div class="campo"><label>Especialidad</label><input name="esp" [(ngModel)]="cita.especialidad" placeholder="Medicina interna" /></div>
+        <div class="campo"><label>Fecha sugerida</label><input name="fs" type="date" [(ngModel)]="cita.fechaSugerida" /></div>
+      </div>
+      <div class="campo"><label>Motivo</label><input name="mc" [(ngModel)]="cita.motivo" /></div>
+      <button class="boton" [disabled]="!cita.especialidad.trim()">Pedir cita</button>
+    </form>
+    <h3 style="margin-top: 16px">Enviar al Expediente</h3>
+    <form class="fila" (ngSubmit)="enviarDocumento()">
+      <div class="campo"><label>Documento</label><select name="doc" [(ngModel)]="documento">@for (d of c.tiposDocumento; track d) { <option [value]="d">{{ d | etiqueta }}</option> }</select></div>
+      <button class="boton" style="margin-bottom: 10px">Enviar</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h3>Alta</h3>
+    <form (ngSubmit)="darAlta()">
+      <div class="campo"><label>Tipo de alta</label><select name="ta" [(ngModel)]="alta.tipoAlta">@for (t of c.tiposAlta; track t) { <option [value]="t">{{ t | etiqueta }}</option> }</select></div>
+      <div class="campo"><label>Motivo</label><input name="ma" [(ngModel)]="alta.motivo" /></div>
+      <button class="boton exito">Registrar alta</button>
+    </form>
+    <h3 style="margin-top: 16px">Defunción</h3>
+    <form (ngSubmit)="registrarDefuncion()">
+      <div class="fila">
+        <div class="campo"><label>Fecha y hora</label><input name="fd" type="datetime-local" [(ngModel)]="defuncion.fechaDefuncion" /></div>
+        <div class="campo"><label>Causa</label><input name="cau" [(ngModel)]="defuncion.causa" /></div>
+      </div>
+      <button class="boton peligro" [disabled]="!defuncion.causa.trim()">Notificar a Trabajo Social</button>
+    </form>
+  </section>
+</div>
