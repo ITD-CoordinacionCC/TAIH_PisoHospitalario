@@ -126,10 +126,15 @@ public static class TiposSolicitudExterna
 /// <summary>Roles que Piso necesita en Seguridad.</summary>
 public static class Roles
 {
-    public const string Medico = "PH_MEDICO";
-    public const string Enfermeria = "PH_ENFERMERIA";
-    public const string Personal = "PH_PERSONAL";
+    // Roles de Piso en el catálogo de Seguridad (HOS_*) y SERVICIO para los tokens de otros módulos.
+    public const string Medico = "HOS_MEDICO";
+    public const string Enfermeria = "HOS_ENFERMERO";
+    public const string JefePiso = "HOS_JEFE_PISO";
+    public const string Admin = "HOS_ADMIN";
     public const string Servicio = "SERVICIO";
+
+    /// <summary>Gestión del piso (camas, reservas, turnos): jefe de piso y administrador.</summary>
+    public const string Personal = JefePiso + "," + Admin;
 
     public const string ExternosYPersonal = Servicio + "," + Personal;
     public const string Clinicos = Medico + "," + Enfermeria;

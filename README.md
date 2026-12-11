@@ -84,7 +84,7 @@ Si el otro módulo no responde en 5 segundos (o regresa 5xx o 429), el pedido se
 - `Autenticacion:Habilitada = false`: entra sin token (prueba de integración). El encabezado opcional `X-Personal-Uuid` dice quién hace la acción.
 - `Habilitada = true`, `Modo = Jwks`: valida RS256 con la llave pública de Seguridad (`UrlJwks`).
 - `Habilitada = true`, `Modo = Simetrica`: valida HS256 con `Llave` (por variable de entorno, nunca en el repositorio).
-- Roles: `PH_MEDICO`, `PH_ENFERMERIA`, `PH_PERSONAL` y `SERVICIO` (claim `rol`).
+- Roles: `HOS_MEDICO`, `HOS_ENFERMERO`, `HOS_JEFE_PISO`, `HOS_ADMIN` y `SERVICIO` (claim `rol`), como en el catálogo de Seguridad.
 - Token de servicio para llamar a otros: `CuentaServicio:Modo = Seguridad` lo pide a Seguridad; `Ninguno` no manda token.
 
 ## Endpoints
