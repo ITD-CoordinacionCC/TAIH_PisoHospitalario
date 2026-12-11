@@ -13,8 +13,8 @@ public interface ITokenServicio
 }
 
 /// <summary>
-/// Con Modo "Ninguno" no manda token (prueba del jueves). Con Modo "Seguridad" lo pide en
-/// POST {Seguridad}/api/auth/token con client_id y client_secret, y lo guarda hasta que vence.
+/// Con Modo "Ninguno" no manda token; con "Fijo" usa el token configurado. Con Modo "Seguridad" lo pide en
+/// POST {Seguridad}/connect/token (client_credentials con client_id y client_secret) y lo guarda hasta que vence.
 /// </summary>
 public sealed class TokenServicio(IHttpClientFactory fabrica, IConfiguration configuracion, IOptions<OpcionesCuentaServicio> opciones,
     ILogger<TokenServicio> log) : ITokenServicio
@@ -35,10 +35,11 @@ public sealed class TokenServicio(IHttpClientFactory fabrica, IConfiguration con
         {
             if (!renovar && token is not null && DateTime.UtcNow < vence) return token;
 
-            var url = configuracion["Modulos:Seguridad:UrlBase"]?.TrimEnd('/') + "/api/auth/token";
+            var rutaToken = configuracion["Modulos:Seguridad:RutaToken"] ?? "/connect/token";
+            var url = configuracion["Modulos:Seguridad:UrlBase"]?.TrimEnd('/') + "/" + rutaToken.TrimStart('/');
             using var contenido = new FormUrlEncodedContent(new Dictionary<string, string>
             {
-                ["client_id"] = cuenta.ClientId, ["client_secret"] = cuenta.ClientSecret
+                ["grant_type"] = "client_credentials", ["client_id"] = cuenta.ClientId, ["client_secret"] = cuenta.ClientSecret
             });
             using var respuesta = await fabrica.CreateClient("modulos").PostAsync(url, contenido, ct);
             if (!respuesta.IsSuccessStatusCode)
@@ -47,10 +48,15 @@ public sealed class TokenServicio(IHttpClientFactory fabrica, IConfiguration con
                 return null;
             }
             var json = await respuesta.Content.ReadFromJsonAsync<JsonElement>(ct);
-            var atributos = json.GetProperty("data").GetProperty("attributes");
-            token = atributos.GetProperty("accessToken").GetString();
-            var segundos = atributos.TryGetProperty("expiresIn", out var e) ? e.GetInt32() : 3600;
-            vence = DateTime.UtcNow.AddSeconds(segundos - 60);
+            // Formato OAuth (access_token, expires_in); también acepta data.attributes.accessToken.
+            var (valor, segundos) = LeerToken(json);
+            if (string.IsNullOrWhiteSpace(valor))
+            {
+                log.LogWarning("Seguridad respondió sin access_token.");
+                return null;
+            }
+            token = valor;
+            vence = DateTime.UtcNow.AddSeconds(Math.Max(segundos - 60, 30));
             return token;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException)
@@ -62,5 +68,15 @@ public sealed class TokenServicio(IHttpClientFactory fabrica, IConfiguration con
         {
             candado.Release();
         }
+    }
+
+    public static (string? Token, int Segundos) LeerToken(JsonElement json)
+    {
+        if (json.ValueKind != JsonValueKind.Object) return (null, 0);
+        if (json.TryGetProperty("access_token", out var t))
+            return (t.GetString(), json.TryGetProperty("expires_in", out var e) && e.TryGetInt32(out var s) ? s : 3600);
+        if (json.TryGetProperty("data", out var d) && d.TryGetProperty("attributes", out var a) && a.TryGetProperty("accessToken", out var t2))
+            return (t2.GetString(), a.TryGetProperty("expiresIn", out var e2) && e2.TryGetInt32(out var s2) ? s2 : 3600);
+        return (null, 0);
     }
 }
