@@ -42,7 +42,7 @@ export class PedidosModulosComponent {
     { valor: 'expediente', texto: 'Expediente' }
   ];
 
-  protected farmacia = { tipoSolicitud: 'RECETA', cedulaProfesional: '', prioridad: 'NORMAL',
+  protected farmacia = { tipoSolicitud: 'RECETA', tipoReceta: 'ORDINARIA', cedulaProfesional: '', prioridad: 'NORMAL',
     partidas: [{ claveMedicamento: '', dosis: '', viaAdministracion: 'ORAL', frecuenciaHoras: 8, duracionDias: 3, cantidadSolicitada: 1 }] };
   protected estudio = { estudio: 'RADIOGRAFIA', indicaciones: '', prioridad: 'NORMAL' };
   protected sangre = { componente: 'ERITROCITOS', cantidad: 1, prioridad: 'NORMAL', folioSolicitudOriginal: '' };

@@ -42,7 +42,7 @@ public class ClinicaYPedidosPruebas
         var folio = await ReservasCamaPruebas.InternarPacienteAsync(e);
         e.Cliente = new ClienteCaido();
 
-        var pedido = await new SolicitarMedicamentoHandler(e.Escritura, e.Usuario, e.Solicitudes).Handle(
+        var pedido = await new SolicitarMedicamentoHandler(e.Escritura, e.Usuario, e.Reloj, e.Solicitudes).Handle(
             new SolicitarMedicamentoCommand(folio, "DOSIS_UNITARIA", "7654321", null,
                 new[] { new PartidaMedicamento("MED-0104", "1 g", "INTRAVENOSA", 8, null, 3) }), default);
 
@@ -56,7 +56,7 @@ public class ClinicaYPedidosPruebas
         var e = new Escenario();
         var folio = await ReservasCamaPruebas.InternarPacienteAsync(e);
 
-        var pedido = await new SolicitarMedicamentoHandler(e.Escritura, e.Usuario, e.Solicitudes).Handle(
+        var pedido = await new SolicitarMedicamentoHandler(e.Escritura, e.Usuario, e.Reloj, e.Solicitudes).Handle(
             new SolicitarMedicamentoCommand(folio, "MATERIAL_CURACION", null, null,
                 new[] { new PartidaMedicamento("MAT-001", null, null, null, null, 10) }), default);
 
