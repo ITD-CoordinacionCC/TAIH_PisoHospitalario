@@ -116,6 +116,7 @@ public static class TiposSolicitudExterna
     public const string Estudio = "ESTUDIO";
     public const string Sangre = "SANGRE";
     public const string Transfusion = "TRANSFUSION";
+    public const string RecepcionSangre = "RECEPCION_SANGRE";
     public const string ReaccionTransfusional = "REACCION_TRANSFUSIONAL";
     public const string TrabajoSocial = "TRABAJO_SOCIAL";
     public const string Cita = "CITA";
@@ -147,6 +148,7 @@ public static class PrefijosFolio
     public const string Estudio = "PH-SE";
     public const string Sangre = "PH-SS";
     public const string Transfusion = "PH-TR";
+    public const string RecepcionSangre = "PH-RS";
     public const string Reaccion = "PH-RT";
     public const string TrabajoSocial = "PH-TS";
     public const string Cirugia = "PH-QX";

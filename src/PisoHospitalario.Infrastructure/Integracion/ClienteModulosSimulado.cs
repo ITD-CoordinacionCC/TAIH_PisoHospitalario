@@ -19,6 +19,7 @@ public sealed class ClienteModulosSimulado : IClienteModulos
         object respuesta = modulo switch
         {
             Modulos.BancoSangre when ruta.Contains("/destinos") => new { estado = "registrado" },
+            Modulos.BancoSangre when ruta.Contains("/recepciones") => new { estado = "recibida" },
             Modulos.BancoSangre when ruta.Contains("reportes-eventos") => new { folio = $"EVT-SIM-{numero}", estado = "recibido" },
             Modulos.BancoSangre => new { folio = $"SOL-SIM-{anio}-{numero}", estado = "recibida" },
             Modulos.Farmacia => Sobre("receta", new { folioReceta = $"FAR-RX-{anio}-{numero}", estado = "RECIBIDA" }),
@@ -93,7 +94,11 @@ public sealed class ClienteModulosSimulado : IClienteModulos
             {
                 folioEntrega = ruta.Split('/')[4], unidades = new[] { new { unidadUid = "U-SIM-0001", componente = "ERITROCITOS" } }
             },
-            Modulos.BancoSangre => new { estado = "en_atencion", cantidadSolicitada = 2, cantidadEntregada = 1, cantidadPendiente = 1 },
+            Modulos.BancoSangre => new
+            {
+                estado = "en_atencion", cantidadSolicitada = 2, cantidadEntregada = 2, cantidadPendiente = 0,
+                despachos = new[] { new { folioEntrega = "ENT-SIM-2026-000001", unidades = new[] { "U-SIM-0001", "U-SIM-0002" } } }
+            },
             Modulos.ConsultaExterna => Sobre("solicitudCita", new { estado = "PROGRAMADA", fechaCita = "2026-12-21T10:30:00" }),
             _ => Sobre("respuesta", new { estado = "RECIBIDA" })
         };
