@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../core/api.service';
 import { Catalogos, ahoraLocal, conSegundos, hoy } from '../../../core/catalogos';
@@ -6,10 +6,10 @@ import { EtiquetaPipe } from '../../../core/etiqueta.pipe';
 import { CatalogoExterno, SolicitudExterna, elementosExternos } from '../../../core/modelos';
 import { ListaPedidosComponent } from '../../../shared/lista-pedidos/lista-pedidos.component';
 
-type Pedido = 'farmacia' | 'estudio' | 'sangre' | 'transfusion' | 'reaccion' | 'cirugia' | 'trabajoSocial' | 'cita' | 'expediente';
+type Pedido = 'farmacia' | 'estudio' | 'sangre' | 'recepcion' | 'transfusion' | 'reaccion' | 'cirugia' | 'trabajoSocial' | 'cita' | 'expediente';
 
 /**
- * Pedidos de un paciente a otros módulos: Farmacia (CU 19), Imagenología (CU 35), Banco de Sangre (CU 37, 39 y 40),
+ * Pedidos de un paciente a otros módulos: Farmacia (CU 19), Imagenología (CU 35), Banco de Sangre (CU 37, 39 recepción y transfusión, 40),
  * Quirófano (CU 24), Trabajo Social (CU 41), Consulta Externa (CU 47) y Expediente (CU 48).
  */
 @Component({
@@ -19,6 +19,7 @@ type Pedido = 'farmacia' | 'estudio' | 'sangre' | 'transfusion' | 'reaccion' | '
 })
 export class PedidosModulosComponent {
   private readonly api = inject(ApiService);
+  private readonly cambios = inject(ChangeDetectorRef);
   readonly folio = input.required<string>();
   /** Avisa que se mandó un pedido, para que otras listas se actualicen. */
   readonly enviado = output<void>();
@@ -32,6 +33,7 @@ export class PedidosModulosComponent {
     { valor: 'farmacia', texto: 'Farmacia' },
     { valor: 'estudio', texto: 'Imagenología' },
     { valor: 'sangre', texto: 'Hemoderivados' },
+    { valor: 'recepcion', texto: 'Recepción de sangre' },
     { valor: 'transfusion', texto: 'Transfusión' },
     { valor: 'reaccion', texto: 'Reacción transfusional' },
     { valor: 'cirugia', texto: 'Quirófano' },
@@ -44,6 +46,7 @@ export class PedidosModulosComponent {
     partidas: [{ claveMedicamento: '', dosis: '', viaAdministracion: 'ORAL', frecuenciaHoras: 8, duracionDias: 3, cantidadSolicitada: 1 }] };
   protected estudio = { estudio: 'RADIOGRAFIA', indicaciones: '', prioridad: 'NORMAL' };
   protected sangre = { componente: 'ERITROCITOS', cantidad: 1, prioridad: 'NORMAL', folioSolicitudOriginal: '' };
+  protected recepcion = { folioSolicitudSangre: '', folioEntrega: '', unidades: '', observacion: '' };
   protected transfusion = { folioSolicitudSangre: '', folioEntrega: '', unidadUid: '', fechaInicio: ahoraLocal().slice(0, 16), fechaFin: '' };
   protected reaccion = { folioEntrega: '', unidadUid: '', gravedad: 'LEVE', descripcion: '' };
   protected cirugia = { claveProcedimiento: '', diagnostico: '', cie10: '', tipoCirugia: 'ELECTIVA', pacienteEmbarazada: false,
@@ -60,6 +63,28 @@ export class PedidosModulosComponent {
     if (p === 'cirugia' && this.procedimientos().length === 0) {
       this.procedimientos.set(elementosExternos((await this.api.get<CatalogoExterno>('/api/catalogos-externos/procedimientos')).datos));
     }
+  }
+
+  /** Trae de Banco de Sangre los UID de las unidades de una entrega. */
+  protected async traerUnidades(): Promise<void> {
+    if (!this.recepcion.folioEntrega.trim()) return;
+    const r = await this.api.get<CatalogoExterno>(`/api/catalogos-externos/entregas-sangre/${encodeURIComponent(this.recepcion.folioEntrega.trim())}`);
+    const uids = this.buscarUnidades(r.datos);
+    if (uids.length) {
+      this.recepcion.unidades = uids.join(', ');
+      this.cambios.markForCheck();
+    }
+    else alert('Banco de Sangre no regresó unidades para esa entrega. Captúralas del comprobante.');
+  }
+
+  private buscarUnidades(nodo: unknown): string[] {
+    if (Array.isArray(nodo)) return nodo.flatMap((x) => (typeof x === 'string' ? [x] : this.buscarUnidades(x)));
+    if (nodo && typeof nodo === 'object') {
+      const o = nodo as Record<string, unknown>;
+      if (typeof o['unidadUid'] === 'string') return [o['unidadUid'] as string];
+      return Object.values(o).flatMap((v) => (typeof v === 'object' ? this.buscarUnidades(v) : []));
+    }
+    return [];
   }
 
   protected agregarPartida(): void {
@@ -79,6 +104,14 @@ export class PedidosModulosComponent {
       case 'sangre':
         r = await this.api.post(`${base}/solicitudes-sangre`, 'solicitudSangre',
           { ...this.sangre, folioSolicitudOriginal: this.sangre.folioSolicitudOriginal || null });
+        break;
+      case 'recepcion':
+        r = await this.api.post(`${base}/recepciones-sangre`, 'recepcionSangre', {
+          folioSolicitudSangre: this.recepcion.folioSolicitudSangre,
+          folioEntrega: this.recepcion.folioEntrega,
+          unidadesRecibidas: this.recepcion.unidades.split(',').map((u) => u.trim()).filter((u) => u),
+          observacion: this.recepcion.observacion || null
+        });
         break;
       case 'transfusion':
         await this.api.post(`${base}/transfusiones`, 'transfusion', {

@@ -39,6 +39,12 @@ public sealed class PedidosController(ISender mediator) : ControllerBase
     public Task<IActionResult> Sangre(string folio, [FromBody] Sobre<SolicitarHemoderivadosCommand> p, CancellationToken ct) =>
         Crear(p.Atributos with { FolioHospitalizacion = folio }, ct);
 
+    /// <summary>CU 39: la enfermera confirma a Banco de Sangre las unidades recibidas.</summary>
+    [HttpPost("api/hospitalizaciones/{folio}/recepciones-sangre")]
+    [Authorize(Roles = Roles.Enfermeria)]
+    public Task<IActionResult> RecepcionSangre(string folio, [FromBody] Sobre<RegistrarRecepcionSangreCommand> p, CancellationToken ct) =>
+        Crear(p.Atributos with { FolioHospitalizacion = folio }, ct);
+
     /// <summary>CU 39: transfusión aplicada (folioEntrega y unidadUid capturados del comprobante).</summary>
     [HttpPost("api/hospitalizaciones/{folio}/transfusiones")]
     [Authorize(Roles = Roles.Enfermeria)]

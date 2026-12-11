@@ -39,6 +39,42 @@ public sealed class SolicitarHemoderivadosHandler(IPisoEscritura db, IServicioSo
     }
 }
 
+/// <summary>
+/// CU 39 (recepción): la enfermera confirma a Banco de Sangre las unidades que recibió físicamente
+/// (POST /api/v1/entregas/{folioEntrega}/recepciones). Si falta alguna unidad, se agrega una observación.
+/// El folioEntrega y los unidadUid salen de la consulta por folio de la solicitud (o del comprobante).
+/// </summary>
+public sealed record RegistrarRecepcionSangreCommand(
+    string FolioHospitalizacion, string FolioSolicitudSangre, string FolioEntrega,
+    IReadOnlyList<string> UnidadesRecibidas, string? Observacion) : IRequest<SolicitudExternaDto>;
+
+public sealed class RegistrarRecepcionSangreHandler(IPisoEscritura db, IServicioSolicitudesExternas solicitudes)
+    : IRequestHandler<RegistrarRecepcionSangreCommand, SolicitudExternaDto>
+{
+    public async Task<SolicitudExternaDto> Handle(RegistrarRecepcionSangreCommand request, CancellationToken ct)
+    {
+        Busquedas.Validar(!string.IsNullOrWhiteSpace(request.FolioEntrega), "FOLIO_ENTREGA_REQUERIDO", "Captura el folio de entrega.");
+        var unidades = (request.UnidadesRecibidas ?? []).Where(u => !string.IsNullOrWhiteSpace(u)).Select(u => u.Trim()).Distinct().ToList();
+        Busquedas.Validar(unidades.Count > 0, "UNIDADES_REQUERIDAS", "Indica al menos una unidad recibida.");
+        var h = await db.HospitalizacionActivaAsync(request.FolioHospitalizacion, ct);
+        _ = await db.SolicitudesExternas.FirstOrDefaultAsync(s =>
+            s.FolioReferencia == request.FolioSolicitudSangre && s.Tipo == TiposSolicitudExterna.Sangre && s.HospitalizacionId == h.Id, ct)
+            ?? throw new NoEncontradoException("SOLICITUD_SANGRE_NO_ENCONTRADA", "Esa solicitud de sangre no es de este paciente.");
+
+        var ruta = $"/api/v1/entregas/{Uri.EscapeDataString(request.FolioEntrega)}/recepciones";
+        var recepcion = await solicitudes.CrearYEnviarAsync(new NuevaSolicitudExterna(
+            PrefijosFolio.RecepcionSangre, Modulos.BancoSangre, TiposSolicitudExterna.RecepcionSangre, ruta, null,
+            (_, clave) => new
+            {
+                idOperacionOrigen = clave,
+                unidadesRecibidas = unidades,
+                observacion = string.IsNullOrWhiteSpace(request.Observacion) ? null : request.Observacion.Trim()
+            },
+            h.Id, h.PacienteUuid), ct);
+        return SolicitudExternaDto.Desde(recepcion);
+    }
+}
+
 public sealed record TransfusionDto(Guid Id, string FolioEntrega, string UnidadUid, DateTime FechaInicio, DateTime? FechaFin, SolicitudExternaDto ReporteBancoSangre);
 
 /// <summary>
