@@ -1,6 +1,28 @@
 <h1>Pedidos a otros módulos</h1>
-<p class="subtitulo">Insumos y equipos a Almacén, fallas de equipo y seguimiento de todos los pedidos del piso.</p>
+<p class="subtitulo">Farmacia, Imagenología, Banco de Sangre, Quirófano, Trabajo Social, Consulta Externa, Expediente y Almacén.</p>
 
+<div class="pestanas">
+  <a href="" [class.activo]="seccion() === 'paciente'" (click)="$event.preventDefault(); seccion.set('paciente')">Pedidos de un paciente</a>
+  <a href="" [class.activo]="seccion() === 'almacen'" (click)="$event.preventDefault(); seccion.set('almacen')">Almacén (insumos y fallas)</a>
+</div>
+
+@if (seccion() === 'paciente') {
+  <section class="tarjeta">
+    <div class="campo" style="max-width: 460px">
+      <label>Paciente</label>
+      <select name="pac" [(ngModel)]="folio">
+        <option value="">Elige un paciente hospitalizado…</option>
+        @for (p of pacientes(); track p.folioHospitalizacion) {
+          <option [value]="p.folioHospitalizacion">Cama {{ p.cama }} · {{ p.folioHospitalizacion }}</option>
+        }
+      </select>
+    </div>
+    @if (pacientes().length === 0) { <p class="ayuda">No hay pacientes hospitalizados. Ingresa uno desde Solicitudes de cama.</p> }
+  </section>
+  @if (folio) {
+    <app-pedidos-modulos [folio]="folio" (enviado)="recarga.set(recarga() + 1)" />
+  }
+} @else {
 <div class="rejilla">
   <section class="tarjeta">
     <h2>Solicitar insumos o equipo (Almacén)</h2>
@@ -50,9 +72,11 @@
   </section>
 </div>
 
+}
+
 <section class="tarjeta">
   <div class="fila" style="justify-content: space-between; align-items: center; margin-bottom: 10px">
-    <h2 style="margin: 0">Todos los pedidos</h2>
+    <h2 style="margin: 0">Todos los pedidos del piso</h2>
     <div class="acciones">
       <button class="boton secundario chico" (click)="recarga.set(recarga() + 1)">Actualizar</button>
       <button class="boton chico" (click)="reintentar()">Reenviar pendientes</button>

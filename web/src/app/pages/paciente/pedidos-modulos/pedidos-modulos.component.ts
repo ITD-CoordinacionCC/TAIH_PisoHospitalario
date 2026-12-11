@@ -1,16 +1,16 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../core/api.service';
-import { Catalogos, ahoraLocal, conSegundos } from '../../../core/catalogos';
+import { Catalogos, ahoraLocal, conSegundos, hoy } from '../../../core/catalogos';
 import { EtiquetaPipe } from '../../../core/etiqueta.pipe';
 import { CatalogoExterno, SolicitudExterna, elementosExternos } from '../../../core/modelos';
 import { ListaPedidosComponent } from '../../../shared/lista-pedidos/lista-pedidos.component';
 
-type Pedido = 'farmacia' | 'estudio' | 'sangre' | 'transfusion' | 'reaccion' | 'cirugia' | 'trabajoSocial';
+type Pedido = 'farmacia' | 'estudio' | 'sangre' | 'transfusion' | 'reaccion' | 'cirugia' | 'trabajoSocial' | 'cita' | 'expediente';
 
 /**
  * Pedidos de un paciente a otros módulos: Farmacia (CU 19), Imagenología (CU 35), Banco de Sangre (CU 37, 39 y 40),
- * Quirófano (CU 24) y Trabajo Social (CU 41).
+ * Quirófano (CU 24), Trabajo Social (CU 41), Consulta Externa (CU 47) y Expediente (CU 48).
  */
 @Component({
   selector: 'app-pedidos-modulos',
@@ -20,6 +20,8 @@ type Pedido = 'farmacia' | 'estudio' | 'sangre' | 'transfusion' | 'reaccion' | '
 export class PedidosModulosComponent {
   private readonly api = inject(ApiService);
   readonly folio = input.required<string>();
+  /** Avisa que se mandó un pedido, para que otras listas se actualicen. */
+  readonly enviado = output<void>();
   protected readonly c = Catalogos;
   protected readonly pedido = signal<Pedido>('farmacia');
   protected readonly recarga = signal(0);
@@ -33,7 +35,9 @@ export class PedidosModulosComponent {
     { valor: 'transfusion', texto: 'Transfusión' },
     { valor: 'reaccion', texto: 'Reacción transfusional' },
     { valor: 'cirugia', texto: 'Quirófano' },
-    { valor: 'trabajoSocial', texto: 'Trabajo Social' }
+    { valor: 'trabajoSocial', texto: 'Trabajo Social' },
+    { valor: 'cita', texto: 'Consulta Externa' },
+    { valor: 'expediente', texto: 'Expediente' }
   ];
 
   protected farmacia = { tipoSolicitud: 'RECETA', cedulaProfesional: '', prioridad: 'NORMAL',
@@ -45,6 +49,8 @@ export class PedidosModulosComponent {
   protected cirugia = { claveProcedimiento: '', diagnostico: '', cie10: '', tipoCirugia: 'ELECTIVA', pacienteEmbarazada: false,
     requiereSangre: false, componenteSangre: 'ERITROCITOS', unidadesSangre: 1 };
   protected trabajoSocial = { tipoIntervencion: 'PROBLEMA_ECONOMICO', motivo: '', prioridad: 'NORMAL' };
+  protected cita = { especialidad: '', fechaSugerida: hoy(), motivo: '' };
+  protected documento = 'HISTORIAL_CLINICO_PISO';
 
   protected async elegir(p: Pedido): Promise<void> {
     this.pedido.set(p);
@@ -94,9 +100,16 @@ export class PedidosModulosComponent {
       case 'trabajoSocial':
         r = await this.api.post(`${base}/solicitudes-trabajo-social`, 'solicitudTrabajoSocial', this.trabajoSocial);
         break;
+      case 'cita':
+        r = await this.api.post(`${base}/citas-seguimiento`, 'citaSeguimiento', this.cita);
+        break;
+      case 'expediente':
+        r = await this.api.post(`${base}/documentos-expediente`, 'documentoExpediente', { tipoDocumento: this.documento });
+        break;
     }
     if (r) this.avisar(r);
     this.recarga.update((n) => n + 1);
+    this.enviado.emit();
   }
 
   private avisar(r: SolicitudExterna): void {
