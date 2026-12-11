@@ -16,7 +16,7 @@ export class LoginComponent {
   private readonly router = inject(Router);
 
   protected readonly roles = Catalogos.roles;
-  protected forma = { nombre: '', rol: 'PH_ENFERMERIA', personalUuid: crypto.randomUUID() };
+  protected forma = { nombre: '', rol: 'HOS_ENFERMERO', personalUuid: crypto.randomUUID() };
 
   protected entrar(): void {
     if (!this.forma.nombre.trim()) return;

@@ -45,11 +45,16 @@ public static class Autenticacion
                 ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
                 RoleClaimType = "rol",
-                NameClaimType = "sub"
+                NameClaimType = "sub",
+                ValidAlgorithms = ["RS256"],
+                ClockSkew = TimeSpan.FromSeconds(30)
             };
             if (string.Equals(seccion["Modo"], "Simetrica", StringComparison.OrdinalIgnoreCase))
+            {
+                parametros.ValidAlgorithms = ["HS256"];
                 parametros.IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(seccion["Llave"]
                     ?? throw new InvalidOperationException("Falta Autenticacion:Llave (variable de entorno o secreto).")));
+            }
             else
                 parametros.IssuerSigningKeyResolver = (_, _, _, _) => jwks.ObtenerLlaves();
             o.TokenValidationParameters = parametros;
@@ -112,7 +117,7 @@ public sealed class ManejadorSinToken(IOptionsMonitor<AuthenticationSchemeOption
         var claims = new List<Claim>
         {
             new("sub", "sin-token"), new("modulo", Modulos.PisoHospitalario),
-            new("rol", Roles.Medico), new("rol", Roles.Enfermeria), new("rol", Roles.Personal), new("rol", Roles.Servicio)
+            new("rol", Roles.Medico), new("rol", Roles.Enfermeria), new("rol", Roles.JefePiso), new("rol", Roles.Admin), new("rol", Roles.Servicio)
         };
         var identidad = new ClaimsIdentity(claims, Autenticacion.EsquemaSinToken, "sub", "rol");
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identidad), Autenticacion.EsquemaSinToken)));

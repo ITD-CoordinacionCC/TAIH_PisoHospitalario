@@ -23,9 +23,10 @@ export const Catalogos = {
   tiposDocumento: ['HISTORIAL_CLINICO_PISO', 'RESUMEN_ESTANCIA'],
   tiposEvento: ['PASE_VISITA', 'PROCEDIMIENTO', 'ESTUDIO', 'INTERCONSULTA'],
   roles: [
-    { valor: 'PH_MEDICO', nombre: 'Médico' },
-    { valor: 'PH_ENFERMERIA', nombre: 'Enfermería' },
-    { valor: 'PH_PERSONAL', nombre: 'Personal de piso' }
+    { valor: 'HOS_MEDICO', nombre: 'Médico' },
+    { valor: 'HOS_ENFERMERO', nombre: 'Enfermería' },
+    { valor: 'HOS_JEFE_PISO', nombre: 'Jefe de piso' },
+    { valor: 'HOS_ADMIN', nombre: 'Administrador' }
   ]
 };
 
