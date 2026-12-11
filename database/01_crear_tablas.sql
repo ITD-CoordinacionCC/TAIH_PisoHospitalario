@@ -817,3 +817,101 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210210413_AgendaMedico'
+)
+BEGIN
+    DECLARE @var nvarchar(max);
+    SELECT @var = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[EventosAgenda]') AND [c].[name] = N'Tipo');
+    IF @var IS NOT NULL EXEC(N'ALTER TABLE [EventosAgenda] DROP CONSTRAINT ' + @var + ';');
+    ALTER TABLE [EventosAgenda] ALTER COLUMN [Tipo] nvarchar(20) NOT NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210210413_AgendaMedico'
+)
+BEGIN
+    ALTER TABLE [EventosAgenda] ADD [DuracionMinutos] int NOT NULL DEFAULT 0;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210210413_AgendaMedico'
+)
+BEGIN
+    ALTER TABLE [EventosAgenda] ADD [Estado] nvarchar(20) NOT NULL DEFAULT N'';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210210413_AgendaMedico'
+)
+BEGIN
+    ALTER TABLE [EventosAgenda] ADD [FechaRealizado] datetime2 NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210210413_AgendaMedico'
+)
+BEGIN
+    ALTER TABLE [EventosAgenda] ADD [MotivoCambio] nvarchar(500) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210210413_AgendaMedico'
+)
+BEGIN
+    ALTER TABLE [EventosAgenda] ADD [Observaciones] nvarchar(max) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210210413_AgendaMedico'
+)
+BEGIN
+    CREATE TABLE [HorariosMedico] (
+        [Id] uniqueidentifier NOT NULL,
+        [MedicoUuid] uniqueidentifier NOT NULL,
+        [Fecha] date NOT NULL,
+        [HoraInicio] time NOT NULL,
+        [HoraFin] time NOT NULL,
+        CONSTRAINT [PK_HorariosMedico] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210210413_AgendaMedico'
+)
+BEGIN
+    CREATE INDEX [IX_EventosAgenda_ResponsableUuid_FechaProgramada] ON [EventosAgenda] ([ResponsableUuid], [FechaProgramada]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210210413_AgendaMedico'
+)
+BEGIN
+    CREATE INDEX [IX_HorariosMedico_MedicoUuid_Fecha] ON [HorariosMedico] ([MedicoUuid], [Fecha]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210210413_AgendaMedico'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261210210413_AgendaMedico', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

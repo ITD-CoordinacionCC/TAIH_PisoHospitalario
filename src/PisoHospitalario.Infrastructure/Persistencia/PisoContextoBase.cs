@@ -28,6 +28,7 @@ public abstract class PisoContextoBase(DbContextOptions options) : DbContext(opt
     public DbSet<EvaluacionRiesgo> EvaluacionesRiesgo => Set<EvaluacionRiesgo>();
     public DbSet<Procedimiento> Procedimientos => Set<Procedimiento>();
     public DbSet<EventoAgenda> EventosAgenda => Set<EventoAgenda>();
+    public DbSet<HorarioMedico> HorariosMedico => Set<HorarioMedico>();
     public DbSet<Transfusion> Transfusiones => Set<Transfusion>();
     public DbSet<SolicitudExterna> SolicitudesExternas => Set<SolicitudExterna>();
     public DbSet<FolioConsecutivo> FoliosConsecutivos => Set<FolioConsecutivo>();
@@ -140,6 +141,16 @@ public abstract class PisoContextoBase(DbContextOptions options) : DbContext(opt
             e.HasIndex(x => x.EstadoEnvio);
             e.HasOne<Cama>().WithMany().HasForeignKey(x => x.CamaId);
         });
+
+        modelBuilder.Entity<EventoAgenda>(e =>
+        {
+            e.Property(x => x.Tipo).HasMaxLength(20);
+            e.Property(x => x.Estado).HasMaxLength(20);
+            e.Property(x => x.MotivoCambio).HasMaxLength(500);
+            e.HasIndex(x => new { x.ResponsableUuid, x.FechaProgramada });
+        });
+
+        modelBuilder.Entity<HorarioMedico>(e => e.HasIndex(x => new { x.MedicoUuid, x.Fecha }));
 
         modelBuilder.Entity<FolioConsecutivo>(e =>
         {

@@ -28,6 +28,7 @@ public interface IPisoDbContext
     DbSet<EvaluacionRiesgo> EvaluacionesRiesgo { get; }
     DbSet<Procedimiento> Procedimientos { get; }
     DbSet<EventoAgenda> EventosAgenda { get; }
+    DbSet<HorarioMedico> HorariosMedico { get; }
     DbSet<Transfusion> Transfusiones { get; }
     DbSet<SolicitudExterna> SolicitudesExternas { get; }
     DbSet<FolioConsecutivo> FoliosConsecutivos { get; }

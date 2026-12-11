@@ -304,23 +304,43 @@ namespace PisoHospitalario.Infrastructure.Persistencia.Migraciones
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("DuracionMinutos")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<DateTime>("FechaProgramada")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaRealizado")
                         .HasColumnType("datetime2");
 
                     b.Property<Guid>("HospitalizacionId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("MotivoCambio")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid?>("ResponsableUuid")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Tipo")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("HospitalizacionId");
+
+                    b.HasIndex("ResponsableUuid", "FechaProgramada");
 
                     b.ToTable("EventosAgenda");
                 });
@@ -370,6 +390,31 @@ namespace PisoHospitalario.Infrastructure.Persistencia.Migraciones
                         .IsUnique();
 
                     b.ToTable("Habitaciones");
+                });
+
+            modelBuilder.Entity("PisoHospitalario.Domain.Entidades.HorarioMedico", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly>("HoraFin")
+                        .HasColumnType("time");
+
+                    b.Property<TimeOnly>("HoraInicio")
+                        .HasColumnType("time");
+
+                    b.Property<Guid>("MedicoUuid")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MedicoUuid", "Fecha");
+
+                    b.ToTable("HorariosMedico");
                 });
 
             modelBuilder.Entity("PisoHospitalario.Domain.Entidades.Hospitalizacion", b =>

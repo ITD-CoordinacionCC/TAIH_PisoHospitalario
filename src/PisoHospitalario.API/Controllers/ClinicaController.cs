@@ -10,7 +10,7 @@ namespace PisoHospitalario.API.Controllers;
 public sealed record ModificacionIndicacionAtributos(string Accion, string? NuevaDescripcion, string Justificacion);
 public sealed record ProcedimientoRealizadoAtributos(string? Observaciones);
 
-/// <summary>Atención clínica en piso: CU 10 a 15, 25 a 32 y 44.</summary>
+/// <summary>Atención clínica en piso: CU 10 a 15 y 25 a 32.</summary>
 [ApiController]
 [Authorize(Roles = Roles.Clinicos)]
 public sealed class ClinicaController(ISender mediator) : ControllerBase
@@ -104,16 +104,6 @@ public sealed class ClinicaController(ISender mediator) : ControllerBase
     [HttpPost("api/procedimientos/{id:guid}/realizado")]
     public async Task<IActionResult> ProcedimientoRealizado(Guid id, [FromBody] Sobre<ProcedimientoRealizadoAtributos> peticion, CancellationToken ct) =>
         Ok(Respuesta.Uno("procedimiento", await mediator.Send(new RegistrarProcedimientoRealizadoCommand(id, peticion.Atributos.Observaciones), ct)));
-
-    /// <summary>CU 44: programar en la agenda médica del piso.</summary>
-    [HttpPost("api/hospitalizaciones/{folio}/agenda")]
-    public async Task<IActionResult> ProgramarAgenda(string folio, [FromBody] Sobre<ProgramarEventoAgendaCommand> peticion, CancellationToken ct) =>
-        Creado("eventoAgenda", await mediator.Send(peticion.Atributos with { FolioHospitalizacion = folio }, ct));
-
-    /// <summary>CU 44: agenda médica de un día.</summary>
-    [HttpGet("api/agenda")]
-    public async Task<IActionResult> Agenda([FromQuery] DateOnly fecha, CancellationToken ct) =>
-        Ok(Respuesta.Lista("eventosAgenda", await mediator.Send(new ConsultarAgendaQuery(fecha), ct)));
 
     private ObjectResult Creado(string tipo, object atributos) => StatusCode(StatusCodes.Status201Created, Respuesta.Uno(tipo, atributos));
 }
