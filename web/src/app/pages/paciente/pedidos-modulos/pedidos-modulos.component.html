@@ -1,0 +1,108 @@
+<section class="tarjeta">
+  <h2>Nuevo pedido</h2>
+  <div class="acciones" style="margin-bottom: 14px">
+    @for (o of opciones; track o.valor) {
+      <button class="boton chico" [class.secundario]="pedido() !== o.valor" (click)="elegir(o.valor)">{{ o.texto }}</button>
+    }
+  </div>
+
+  <form (ngSubmit)="enviar()">
+    @switch (pedido()) {
+      @case ('farmacia') {
+        <p class="ayuda">Medicamento o material de curación a Farmacia.</p>
+        <div class="fila">
+          <div class="campo"><label>Tipo</label><select name="ts" [(ngModel)]="farmacia.tipoSolicitud">@for (x of c.tiposSolicitudFarmacia; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+          <div class="campo"><label>Cédula profesional</label><input name="ced" [(ngModel)]="farmacia.cedulaProfesional" [disabled]="farmacia.tipoSolicitud === 'MATERIAL_CURACION'" /></div>
+          <div class="campo"><label>Prioridad</label><select name="pf" [(ngModel)]="farmacia.prioridad">@for (x of c.prioridades; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+        </div>
+        @for (p of farmacia.partidas; track $index) {
+          <div class="fila">
+            <div class="campo"><label>Clave</label><input [name]="'cl' + $index" [(ngModel)]="p.claveMedicamento" placeholder="MED-0104" /></div>
+            <div class="campo"><label>Cantidad</label><input [name]="'ca' + $index" type="number" [(ngModel)]="p.cantidadSolicitada" /></div>
+            @if (farmacia.tipoSolicitud !== 'MATERIAL_CURACION') {
+              <div class="campo"><label>Dosis</label><input [name]="'do' + $index" [(ngModel)]="p.dosis" /></div>
+              <div class="campo"><label>Vía</label><select [name]="'vi' + $index" [(ngModel)]="p.viaAdministracion">@for (v of c.vias; track v) { <option [value]="v">{{ v | etiqueta }}</option> }</select></div>
+              <div class="campo"><label>Cada (h)</label><input [name]="'fh' + $index" type="number" [(ngModel)]="p.frecuenciaHoras" /></div>
+              <div class="campo"><label>Días</label><input [name]="'di' + $index" type="number" [(ngModel)]="p.duracionDias" /></div>
+            }
+          </div>
+        }
+        <button type="button" class="boton chico secundario" (click)="agregarPartida()">+ Agregar partida</button>
+      }
+      @case ('estudio') {
+        <div class="fila">
+          <div class="campo"><label>Estudio</label>
+            <select name="est" [(ngModel)]="estudio.estudio">
+              @for (e of estudios(); track $index) { <option [value]="e['codigo']">{{ e['nombre'] }} ({{ e['modalidad'] }})</option> }
+              @empty { @for (e of c.estudios; track e) { <option [value]="e">{{ e | etiqueta }}</option> } }
+            </select></div>
+          <div class="campo"><label>Prioridad</label><select name="pe" [(ngModel)]="estudio.prioridad">@for (x of c.prioridades; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+        </div>
+        <div class="campo"><label>Indicación clínica</label><input name="ie" [(ngModel)]="estudio.indicaciones" required /></div>
+      }
+      @case ('sangre') {
+        <div class="fila">
+          <div class="campo"><label>Componente</label><select name="comp" [(ngModel)]="sangre.componente">@for (x of c.componentesSangre; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+          <div class="campo"><label>Unidades</label><input name="cant" type="number" [(ngModel)]="sangre.cantidad" /></div>
+          <div class="campo"><label>Prioridad</label><select name="ps" [(ngModel)]="sangre.prioridad">@for (x of c.prioridades; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+        </div>
+        <div class="campo"><label>Folio de solicitud original (si es complemento)</label><input name="fso" [(ngModel)]="sangre.folioSolicitudOriginal" /></div>
+      }
+      @case ('transfusion') {
+        <p class="ayuda">El folio de entrega y la unidad vienen en el comprobante de Banco de Sangre.</p>
+        <div class="fila">
+          <div class="campo"><label>Folio de la solicitud de sangre (Piso)</label><input name="fss" [(ngModel)]="transfusion.folioSolicitudSangre" placeholder="PH-SS-2026-000001" /></div>
+          <div class="campo"><label>Folio de entrega</label><input name="fe" [(ngModel)]="transfusion.folioEntrega" /></div>
+          <div class="campo"><label>Unidad (UID)</label><input name="uid" [(ngModel)]="transfusion.unidadUid" /></div>
+        </div>
+        <div class="fila">
+          <div class="campo"><label>Inicio</label><input name="fi" type="datetime-local" [(ngModel)]="transfusion.fechaInicio" /></div>
+          <div class="campo"><label>Fin</label><input name="ff" type="datetime-local" [(ngModel)]="transfusion.fechaFin" /></div>
+        </div>
+      }
+      @case ('reaccion') {
+        <div class="fila">
+          <div class="campo"><label>Folio de entrega</label><input name="rfe" [(ngModel)]="reaccion.folioEntrega" /></div>
+          <div class="campo"><label>Unidad (UID)</label><input name="ruid" [(ngModel)]="reaccion.unidadUid" /></div>
+          <div class="campo"><label>Gravedad</label><select name="gr" [(ngModel)]="reaccion.gravedad">@for (x of c.gravedades; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+        </div>
+        <div class="campo"><label>Descripción</label><textarea name="rd" [(ngModel)]="reaccion.descripcion"></textarea></div>
+      }
+      @case ('cirugia') {
+        <div class="fila">
+          <div class="campo"><label>Procedimiento</label>
+            <select name="proc" [(ngModel)]="cirugia.claveProcedimiento">
+              <option value="">Elige…</option>
+              @for (p of procedimientos(); track $index) { <option [value]="p['claveProcedimiento']">{{ p['nombre'] }}</option> }
+            </select></div>
+          <div class="campo"><label>Tipo de cirugía</label><select name="tcx" [(ngModel)]="cirugia.tipoCirugia">@for (x of c.tiposCirugia; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+        </div>
+        <div class="fila">
+          <div class="campo"><label>Diagnóstico</label><input name="dxq" [(ngModel)]="cirugia.diagnostico" /></div>
+          <div class="campo" style="max-width: 120px"><label>CIE-10</label><input name="cie" [(ngModel)]="cirugia.cie10" /></div>
+        </div>
+        <label style="font-size: 14px; margin-right: 16px"><input type="checkbox" name="emb" [(ngModel)]="cirugia.pacienteEmbarazada" /> Paciente embarazada</label>
+        <label style="font-size: 14px"><input type="checkbox" name="rs" [(ngModel)]="cirugia.requiereSangre" /> Requiere sangre</label>
+        @if (cirugia.requiereSangre) {
+          <div class="fila" style="margin-top: 8px">
+            <div class="campo"><label>Componente</label><select name="cs" [(ngModel)]="cirugia.componenteSangre">@for (x of c.componentesSangre; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+            <div class="campo"><label>Unidades</label><input name="us" type="number" [(ngModel)]="cirugia.unidadesSangre" /></div>
+          </div>
+        }
+      }
+      @case ('trabajoSocial') {
+        <div class="fila">
+          <div class="campo"><label>Tipo de intervención</label><select name="ti" [(ngModel)]="trabajoSocial.tipoIntervencion">@for (x of c.tiposIntervencion; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+          <div class="campo"><label>Prioridad</label><select name="pts" [(ngModel)]="trabajoSocial.prioridad">@for (x of c.prioridades; track x) { <option [value]="x">{{ x | etiqueta }}</option> }</select></div>
+        </div>
+        <div class="campo"><label>Motivo</label><textarea name="mts" [(ngModel)]="trabajoSocial.motivo"></textarea></div>
+      }
+    }
+    <div style="margin-top: 12px"><button class="boton">Enviar pedido</button></div>
+  </form>
+</section>
+
+<section class="tarjeta">
+  <h2>Pedidos del paciente</h2>
+  <app-lista-pedidos [folio]="folio()" [recarga]="recarga()" />
+</section>

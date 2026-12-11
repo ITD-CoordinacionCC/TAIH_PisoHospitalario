@@ -1,0 +1,38 @@
+<div class="rejilla">
+  <section class="tarjeta">
+    <h2>Nueva nota de evolución</h2>
+    <form (ngSubmit)="guardar()">
+      <div class="campo"><label>Evolución</label><textarea name="ev" [(ngModel)]="evolucion" required></textarea></div>
+      <h3>Diagnósticos</h3>
+      @for (d of diagnosticos; track $index) {
+        <p><span class="mono">{{ d.codigoCie10 }}</span> {{ d.descripcion }} <small>({{ d.tipo }}, {{ d.certeza }})</small>
+          <button type="button" class="boton chico secundario" (click)="quitar($index)">Quitar</button></p>
+      }
+      <div class="fila">
+        <div class="campo" style="max-width: 110px"><label>CIE-10</label><input name="cie" [(ngModel)]="dx.codigoCie10" placeholder="J18.9" /></div>
+        <div class="campo"><label>Descripción</label><input name="desc" [(ngModel)]="dx.descripcion" /></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label>Tipo</label><select name="tipo" [(ngModel)]="dx.tipo"><option>PRINCIPAL</option><option>SECUNDARIO</option></select></div>
+        <div class="campo"><label>Certeza</label><select name="cer" [(ngModel)]="dx.certeza"><option>PRESUNTIVO</option><option>DEFINITIVO</option></select></div>
+        <button type="button" class="boton secundario" style="margin-bottom: 10px" (click)="agregarDiagnostico()">Agregar</button>
+      </div>
+      <button class="boton" [disabled]="!evolucion.trim()">Guardar nota</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Notas</h2>
+    @for (n of notas(); track n.id) {
+      <div class="nota">
+        <small>{{ n.fecha | date: 'dd/MM/yy HH:mm' }}</small>
+        <p style="margin: 4px 0">{{ n.evolucion }}</p>
+        @for (d of n.diagnosticos; track $index) {
+          <small class="chip">{{ d.codigoCie10 }} · {{ d.descripcion }}</small>
+        }
+      </div>
+    } @empty {
+      <p class="vacio">Sin notas.</p>
+    }
+  </section>
+</div>

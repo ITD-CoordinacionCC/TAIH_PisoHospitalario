@@ -1,0 +1,36 @@
+<h1>Entrega y recepción de turno</h1>
+<p class="subtitulo">Novedades del piso al cambiar de turno.</p>
+
+<div class="rejilla">
+  <section class="tarjeta">
+    <h2>Entregar turno</h2>
+    <form (ngSubmit)="entregar()">
+      <div class="fila">
+        <div class="campo"><label>Turno</label><select name="t" [(ngModel)]="forma.turno">@for (t of turnos; track t) { <option [value]="t">{{ t | etiqueta }}</option> }</select></div>
+        <div class="campo"><label>Fecha</label><input name="f" type="date" [(ngModel)]="forma.fecha" /></div>
+      </div>
+      <div class="campo"><label>Novedades</label><textarea name="o" [(ngModel)]="forma.observaciones" placeholder="Pacientes delicados, pendientes, estudios por recoger…"></textarea></div>
+      <button class="boton" [disabled]="!forma.observaciones.trim()">Entregar</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <form class="fila" (ngSubmit)="cargar()">
+      <div class="campo"><label>Día</label><input name="d" type="date" [(ngModel)]="fecha" /></div>
+      <button class="boton secundario" style="margin-bottom: 10px">Ver</button>
+    </form>
+    @for (e of entregas(); track e.id) {
+      <div style="border-bottom: 1px solid #eef2f6; padding: 10px 0">
+        <strong>{{ e.turno | etiqueta }}</strong> · entregado {{ e.fechaEntrega | date: 'HH:mm' }}
+        <p style="margin: 6px 0">{{ e.observaciones }}</p>
+        @if (e.fechaRecepcion) {
+          <span class="chip REALIZADO">Recibido {{ e.fechaRecepcion | date: 'HH:mm' }}</span> <small>{{ e.observacionesRecepcion }}</small>
+        } @else {
+          <button class="boton chico exito" (click)="recibir(e)">Recibir turno</button>
+        }
+      </div>
+    } @empty {
+      <p class="vacio">Sin entregas ese día.</p>
+    }
+  </section>
+</div>

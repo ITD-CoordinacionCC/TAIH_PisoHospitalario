@@ -1,0 +1,16 @@
+.marco { display: flex; min-height: 100vh; }
+.lateral { width: 240px; background: #0f3d5c; color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+.marca { display: flex; gap: 10px; align-items: center; padding: 20px 18px; border-bottom: 1px solid rgba(255,255,255,.12); }
+.marca small { display: block; opacity: .7; font-size: 12px; }
+.logo { background: #fff; color: #0f3d5c; font-weight: 800; border-radius: 8px; padding: 6px 8px; }
+nav { display: flex; flex-direction: column; padding: 10px 8px; gap: 2px; }
+nav a { color: #dbe8f1; text-decoration: none; padding: 10px 12px; border-radius: 8px; display: flex; gap: 10px; align-items: center; font-size: 14px; }
+nav a:hover { background: rgba(255,255,255,.08); }
+nav a.activo { background: #fff; color: #0f3d5c; font-weight: 600; }
+.icono { width: 20px; text-align: center; }
+.contenido { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.superior { display: flex; justify-content: space-between; align-items: center; padding: 12px 28px; background: #fff; border-bottom: 1px solid #e2e8f0; }
+.sesion { display: flex; gap: 14px; align-items: center; font-size: 14px; }
+main { padding: 24px 28px; }
+.aviso { position: fixed; bottom: 18px; right: 18px; background: #15803d; color: #fff; padding: 12px 18px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.18); max-width: 420px; cursor: pointer; z-index: 50; font-size: 14px; }
+.aviso.error { background: #b91c1c; }

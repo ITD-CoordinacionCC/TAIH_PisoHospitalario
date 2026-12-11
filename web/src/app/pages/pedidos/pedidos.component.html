@@ -1,0 +1,62 @@
+<h1>Pedidos a otros módulos</h1>
+<p class="subtitulo">Insumos y equipos a Almacén, fallas de equipo y seguimiento de todos los pedidos del piso.</p>
+
+<div class="rejilla">
+  <section class="tarjeta">
+    <h2>Solicitar insumos o equipo (Almacén)</h2>
+    <form class="fila" (ngSubmit)="buscarArticulo()">
+      <div class="campo"><label>Buscar en el catálogo de Almacén</label><input name="q" [(ngModel)]="buscar" placeholder="Sábana, bomba, respirador…" /></div>
+      <button class="boton secundario" style="margin-bottom: 10px">Buscar</button>
+    </form>
+    @for (a of articulos(); track $index) {
+      <button type="button" class="boton chico secundario" style="margin: 0 6px 6px 0" (click)="usarArticulo(a)">{{ a['clave'] }} · {{ a['nombre'] }}</button>
+    }
+    <form (ngSubmit)="pedirInsumos()">
+      <div class="fila">
+        <div class="campo"><label>Cama (opcional)</label><select name="ci" [(ngModel)]="insumos.cama"><option value="">Para el piso</option>
+          @for (c of camas(); track c.cama) { <option [value]="c.cama">{{ c.cama }}</option> }</select></div>
+        <div class="campo"><label>Prioridad</label><select name="pi" [(ngModel)]="insumos.prioridad">@for (p of prioridades; track p) { <option [value]="p">{{ p | etiqueta }}</option> }</select></div>
+      </div>
+      @for (p of insumos.partidas; track $index) {
+        <div class="fila">
+          <div class="campo"><label>Clave del artículo</label><input [name]="'cl' + $index" [(ngModel)]="p.claveArticulo" /></div>
+          <div class="campo" style="max-width: 120px"><label>Cantidad</label><input [name]="'ca' + $index" type="number" [(ngModel)]="p.cantidadSolicitada" /></div>
+        </div>
+      }
+      <div class="acciones">
+        <button type="button" class="boton chico secundario" (click)="agregarPartida()">+ Agregar artículo</button>
+        <button class="boton">Enviar a Almacén</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Reportar falla de equipo</h2>
+    <form (ngSubmit)="reportarFalla()">
+      <div class="fila">
+        <div class="campo"><label>Equipo</label><input name="eq" [(ngModel)]="falla.equipo" placeholder="Cama eléctrica, bomba de infusión…" /></div>
+        <div class="campo"><label>Cama</label><select name="cf" [(ngModel)]="falla.cama"><option value="">Sin cama</option>
+          @for (c of camas(); track c.cama) { <option [value]="c.cama">{{ c.cama }}</option> }</select></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label>No. de inventario</label><input name="ni" [(ngModel)]="falla.numeroInventario" /></div>
+        <div class="campo"><label>Folio de entrega</label><input name="fe" [(ngModel)]="falla.folioEntrega" /></div>
+        <div class="campo"><label>Prioridad</label><select name="pf" [(ngModel)]="falla.prioridad">@for (p of prioridades; track p) { <option [value]="p">{{ p | etiqueta }}</option> }</select></div>
+      </div>
+      <div class="campo"><label>Descripción de la falla</label><textarea name="df" [(ngModel)]="falla.descripcion"></textarea></div>
+      <button class="boton" [disabled]="!falla.equipo.trim() || !falla.descripcion.trim()">Reportar</button>
+      <p class="ayuda" style="margin-top: 8px">Si indicas cama, queda en mantenimiento hasta que Almacén cierre el reporte.</p>
+    </form>
+  </section>
+</div>
+
+<section class="tarjeta">
+  <div class="fila" style="justify-content: space-between; align-items: center; margin-bottom: 10px">
+    <h2 style="margin: 0">Todos los pedidos</h2>
+    <div class="acciones">
+      <button class="boton secundario chico" (click)="recarga.set(recarga() + 1)">Actualizar</button>
+      <button class="boton chico" (click)="reintentar()">Reenviar pendientes</button>
+    </div>
+  </div>
+  <app-lista-pedidos [recarga]="recarga()" />
+</section>

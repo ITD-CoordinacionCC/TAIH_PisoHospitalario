@@ -1,0 +1,47 @@
+<div class="rejilla">
+  <section class="tarjeta">
+    <h2>Prescribir medicamento</h2>
+    <form class="fila" (ngSubmit)="buscarMedicamento()">
+      <div class="campo"><label>Buscar en Farmacia</label><input name="buscar" [(ngModel)]="buscar" placeholder="Paracetamol" /></div>
+      <button class="boton secundario" style="margin-bottom: 10px">Buscar</button>
+    </form>
+    @if (farmaciaSinRespuesta()) { <p class="alerta">Farmacia no respondió. Puedes escribir la clave a mano.</p> }
+    @for (m of resultados(); track $index) {
+      <button type="button" class="boton chico secundario" style="margin: 0 6px 6px 0" (click)="elegir(m)">{{ m['claveMedicamento'] }} · {{ m['nombreGenerico'] }}</button>
+    }
+    <form (ngSubmit)="prescribir()">
+      <div class="fila">
+        <div class="campo" style="max-width: 140px"><label>Clave</label><input name="clave" [(ngModel)]="forma.claveMedicamento" required /></div>
+        <div class="campo"><label>Medicamento</label><input name="nombre" [(ngModel)]="forma.nombreMedicamento" required /></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label>Dosis</label><input name="dosis" [(ngModel)]="forma.dosis" placeholder="1 g" required /></div>
+        <div class="campo"><label>Vía</label><select name="via" [(ngModel)]="forma.viaAdministracion">@for (v of vias; track v) { <option [value]="v">{{ v | etiqueta }}</option> }</select></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label>Cada (horas)</label><input name="frec" type="number" [(ngModel)]="forma.frecuenciaHoras" /></div>
+        <div class="campo"><label>Duración (días)</label><input name="dur" type="number" [(ngModel)]="forma.duracionDias" /></div>
+        <div class="campo"><label>Inicio</label><input name="ini" type="datetime-local" [(ngModel)]="forma.fechaInicio" /></div>
+      </div>
+      <button class="boton" [disabled]="!forma.claveMedicamento || !forma.dosis">Prescribir</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Medicamentos prescritos</h2>
+    @for (p of prescripciones(); track p.id) {
+      <div class="nota" style="border-bottom: 1px solid #eef2f6; padding-bottom: 10px; margin-bottom: 10px">
+        <strong>{{ p.nombreMedicamento }}</strong> <span class="mono">({{ p.claveMedicamento }})</span><br />
+        {{ p.dosis }} · {{ p.viaAdministracion | etiqueta }} · cada {{ p.frecuenciaHoras }} h
+        @if (p.duracionDias) { · {{ p.duracionDias }} días }
+        <br /><small>Desde {{ p.fechaInicio | date: 'dd/MM/yy HH:mm' }}</small> <span class="chip" [class]="p.estado">{{ p.estado | etiqueta }}</span>
+        <div class="acciones" style="margin-top: 6px">
+          <button class="boton chico exito" (click)="aplicar(p, true)">Aplicada ahora</button>
+          <button class="boton chico peligro" (click)="aplicar(p, false)">No se aplicó</button>
+        </div>
+      </div>
+    } @empty {
+      <p class="vacio">Sin medicamentos.</p>
+    }
+  </section>
+</div>

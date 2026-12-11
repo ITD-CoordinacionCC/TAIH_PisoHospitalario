@@ -1,0 +1,28 @@
+<table>
+  <thead><tr><th>Folio Piso</th><th>Módulo</th><th>Tipo</th><th>Envío</th><th>Folio del módulo</th><th>Estado en el módulo</th><th>Fecha</th><th></th></tr></thead>
+  <tbody>
+    @for (p of pedidos(); track p.folioReferencia) {
+      <tr>
+        <td><strong>{{ p.folioReferencia }}</strong></td>
+        <td>{{ p.modulo }}</td>
+        <td>{{ p.tipo | etiqueta }}</td>
+        <td><span class="chip" [class]="p.estadoEnvio">{{ p.estadoEnvio | etiqueta }}</span>
+          @if (p.ultimoError) { <br /><small class="alerta">{{ p.ultimoError }}</small> }</td>
+        <td class="mono">{{ p.folioExterno ?? '—' }}</td>
+        <td>{{ p.estadoExterno ?? '—' }}</td>
+        <td>{{ (p.fechaActualizacion ?? p.fechaCreacion) | date: 'dd/MM HH:mm' }}</td>
+        <td>
+          <div class="acciones">
+            <button class="boton chico" (click)="actualizar(p)">Consultar estado</button>
+            @if (p.ultimaRespuesta) { <button class="boton chico secundario" (click)="alternar(p.folioReferencia)">Respuesta</button> }
+          </div>
+        </td>
+      </tr>
+      @if (abierto() === p.folioReferencia && p.ultimaRespuesta) {
+        <tr><td colspan="8"><pre class="json">{{ p.ultimaRespuesta | json }}</pre></td></tr>
+      }
+    } @empty {
+      <tr><td colspan="8" class="vacio">Sin pedidos.</td></tr>
+    }
+  </tbody>
+</table>

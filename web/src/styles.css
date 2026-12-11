@@ -1,0 +1,41 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background: #f3f6f9; color: #1e293b; font-size: 15px; }
+h1 { font-size: 24px; margin: 0 0 4px; color: #0f3d5c; }
+h2 { font-size: 17px; margin: 0 0 12px; color: #0f3d5c; }
+h3 { font-size: 15px; margin: 0 0 10px; }
+.subtitulo { color: #64748b; margin: 0 0 20px; }
+.tarjeta { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+.rejilla { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
+.fila { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.campo { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; min-width: 140px; flex: 1; }
+.campo label { font-size: 13px; color: #475569; font-weight: 600; }
+input, select, textarea { font: inherit; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #93c5fd; border-color: #3b82f6; }
+textarea { min-height: 70px; resize: vertical; }
+.boton { text-decoration: none; display: inline-block; font: inherit; border: none; background: #0f6aa8; color: #fff; padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.boton:hover { background: #0b5788; }
+.boton:disabled { opacity: .5; cursor: default; }
+.boton.secundario { background: #e2e8f0; color: #1e293b; }
+.boton.secundario:hover { background: #cbd5e1; }
+.boton.peligro { background: #b91c1c; }
+.boton.exito { background: #15803d; }
+.boton.chico { padding: 5px 10px; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; color: #475569; font-weight: 600; border-bottom: 2px solid #e2e8f0; padding: 8px; white-space: nowrap; }
+td { border-bottom: 1px solid #eef2f6; padding: 8px; vertical-align: top; }
+.vacio { color: #94a3b8; padding: 14px 0; text-align: center; }
+.chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e2e8f0; color: #334155; white-space: nowrap; }
+.chip.LIBRE, .chip.ACTIVA, .chip.ENVIADA, .chip.REALIZADO, .chip.HOSPITALIZADO, .chip.PACIENTE_INGRESADO { background: #dcfce7; color: #166534; }
+.chip.OCUPADA, .chip.ASIGNADA, .chip.PROGRAMADO { background: #dbeafe; color: #1e40af; }
+.chip.EN_LIMPIEZA, .chip.SOLICITADA, .chip.PENDIENTE, .chip.MODIFICADA { background: #fef3c7; color: #92400e; }
+.chip.EN_MANTENIMIENTO, .chip.RECHAZADA, .chip.SUSPENDIDA, .chip.CANCELADO, .chip.URGENTE { background: #fee2e2; color: #991b1b; }
+.alerta { color: #b91c1c; font-weight: 600; }
+.mono { font-family: Consolas, monospace; font-size: 13px; }
+.pestanas { display: flex; gap: 4px; border-bottom: 2px solid #e2e8f0; margin-bottom: 18px; flex-wrap: wrap; }
+.pestanas a { padding: 10px 14px; text-decoration: none; color: #475569; border-bottom: 3px solid transparent; margin-bottom: -2px; font-weight: 600; font-size: 14px; }
+.pestanas a.activo { color: #0f6aa8; border-color: #0f6aa8; }
+.acciones { display: flex; gap: 6px; flex-wrap: wrap; }
+.ayuda { font-size: 13px; color: #64748b; margin: 0 0 12px; }
+pre.json { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 8px; font-size: 12px; max-height: 220px; overflow: auto; white-space: pre-wrap; }
+.regreso { display: inline-block; margin-bottom: 10px; color: #0f6aa8; text-decoration: none; font-weight: 600; font-size: 14px; }
+.encabezado-paciente { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }

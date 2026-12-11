@@ -1,0 +1,109 @@
+import { Component, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ApiService } from '../../../core/api.service';
+import { Catalogos, ahoraLocal, conSegundos } from '../../../core/catalogos';
+import { EtiquetaPipe } from '../../../core/etiqueta.pipe';
+import { CatalogoExterno, SolicitudExterna, elementosExternos } from '../../../core/modelos';
+import { ListaPedidosComponent } from '../../../shared/lista-pedidos/lista-pedidos.component';
+
+type Pedido = 'farmacia' | 'estudio' | 'sangre' | 'transfusion' | 'reaccion' | 'cirugia' | 'trabajoSocial';
+
+/**
+ * Pedidos de un paciente a otros módulos: Farmacia (CU 19), Imagenología (CU 35), Banco de Sangre (CU 37, 39 y 40),
+ * Quirófano (CU 24) y Trabajo Social (CU 41).
+ */
+@Component({
+  selector: 'app-pedidos-modulos',
+  imports: [FormsModule, EtiquetaPipe, ListaPedidosComponent],
+  templateUrl: './pedidos-modulos.component.html'
+})
+export class PedidosModulosComponent {
+  private readonly api = inject(ApiService);
+  readonly folio = input.required<string>();
+  protected readonly c = Catalogos;
+  protected readonly pedido = signal<Pedido>('farmacia');
+  protected readonly recarga = signal(0);
+  protected readonly estudios = signal<Record<string, unknown>[]>([]);
+  protected readonly procedimientos = signal<Record<string, unknown>[]>([]);
+
+  protected readonly opciones: { valor: Pedido; texto: string }[] = [
+    { valor: 'farmacia', texto: 'Farmacia' },
+    { valor: 'estudio', texto: 'Imagenología' },
+    { valor: 'sangre', texto: 'Hemoderivados' },
+    { valor: 'transfusion', texto: 'Transfusión' },
+    { valor: 'reaccion', texto: 'Reacción transfusional' },
+    { valor: 'cirugia', texto: 'Quirófano' },
+    { valor: 'trabajoSocial', texto: 'Trabajo Social' }
+  ];
+
+  protected farmacia = { tipoSolicitud: 'RECETA', cedulaProfesional: '', prioridad: 'NORMAL',
+    partidas: [{ claveMedicamento: '', dosis: '', viaAdministracion: 'ORAL', frecuenciaHoras: 8, duracionDias: 3, cantidadSolicitada: 1 }] };
+  protected estudio = { estudio: 'RADIOGRAFIA', indicaciones: '', prioridad: 'NORMAL' };
+  protected sangre = { componente: 'ERITROCITOS', cantidad: 1, prioridad: 'NORMAL', folioSolicitudOriginal: '' };
+  protected transfusion = { folioSolicitudSangre: '', folioEntrega: '', unidadUid: '', fechaInicio: ahoraLocal().slice(0, 16), fechaFin: '' };
+  protected reaccion = { folioEntrega: '', unidadUid: '', gravedad: 'LEVE', descripcion: '' };
+  protected cirugia = { claveProcedimiento: '', diagnostico: '', cie10: '', tipoCirugia: 'ELECTIVA', pacienteEmbarazada: false,
+    requiereSangre: false, componenteSangre: 'ERITROCITOS', unidadesSangre: 1 };
+  protected trabajoSocial = { tipoIntervencion: 'PROBLEMA_ECONOMICO', motivo: '', prioridad: 'NORMAL' };
+
+  protected async elegir(p: Pedido): Promise<void> {
+    this.pedido.set(p);
+    if (p === 'estudio' && this.estudios().length === 0) {
+      this.estudios.set(elementosExternos((await this.api.get<CatalogoExterno>('/api/catalogos-externos/estudios')).datos));
+    }
+    if (p === 'cirugia' && this.procedimientos().length === 0) {
+      this.procedimientos.set(elementosExternos((await this.api.get<CatalogoExterno>('/api/catalogos-externos/procedimientos')).datos));
+    }
+  }
+
+  protected agregarPartida(): void {
+    this.farmacia.partidas.push({ claveMedicamento: '', dosis: '', viaAdministracion: 'ORAL', frecuenciaHoras: 8, duracionDias: 3, cantidadSolicitada: 1 });
+  }
+
+  protected async enviar(): Promise<void> {
+    const base = `/api/hospitalizaciones/${this.folio()}`;
+    let r: SolicitudExterna | null = null;
+    switch (this.pedido()) {
+      case 'farmacia':
+        r = await this.api.post(`${base}/solicitudes-medicamento`, 'solicitudMedicamento', this.farmacia);
+        break;
+      case 'estudio':
+        r = await this.api.post(`${base}/solicitudes-estudio`, 'solicitudEstudio', this.estudio);
+        break;
+      case 'sangre':
+        r = await this.api.post(`${base}/solicitudes-sangre`, 'solicitudSangre',
+          { ...this.sangre, folioSolicitudOriginal: this.sangre.folioSolicitudOriginal || null });
+        break;
+      case 'transfusion':
+        await this.api.post(`${base}/transfusiones`, 'transfusion', {
+          ...this.transfusion,
+          fechaInicio: conSegundos(this.transfusion.fechaInicio),
+          fechaFin: this.transfusion.fechaFin ? conSegundos(this.transfusion.fechaFin) : null
+        }, 'Transfusión registrada y avisada a Banco de Sangre');
+        break;
+      case 'reaccion':
+        r = await this.api.post(`${base}/reacciones-transfusionales`, 'reaccionTransfusional', this.reaccion);
+        break;
+      case 'cirugia':
+        r = await this.api.post(`${base}/solicitudes-cirugia`, 'solicitudCirugia', {
+          ...this.cirugia,
+          componenteSangre: this.cirugia.requiereSangre ? this.cirugia.componenteSangre : null,
+          unidadesSangre: this.cirugia.requiereSangre ? this.cirugia.unidadesSangre : null
+        });
+        break;
+      case 'trabajoSocial':
+        r = await this.api.post(`${base}/solicitudes-trabajo-social`, 'solicitudTrabajoSocial', this.trabajoSocial);
+        break;
+    }
+    if (r) this.avisar(r);
+    this.recarga.update((n) => n + 1);
+  }
+
+  private avisar(r: SolicitudExterna): void {
+    // El mensaje lo arma la lista: aquí solo se indica si quedó enviado o pendiente.
+    const texto = r.estadoEnvio === 'ENVIADA'
+      ? `Pedido ${r.folioReferencia} enviado a ${r.modulo}`
+      : `Pedido ${r.folioReferencia} quedó ${r.estadoEnvio}: ${r.ultimoError ?? ''}`;
+    alert(texto);
+  }
+}

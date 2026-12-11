@@ -1,0 +1,38 @@
+<h1>Horario de medicación</h1>
+<p class="subtitulo">Dosis programadas del piso. Registra cada aplicación.</p>
+
+<section class="tarjeta">
+  <form class="fila" (ngSubmit)="cargar()">
+    <div class="campo"><label>Desde</label><input name="d" type="datetime-local" [(ngModel)]="desde" /></div>
+    <div class="campo"><label>Hasta (máximo 24 h)</label><input name="h" type="datetime-local" [(ngModel)]="hasta" /></div>
+    <button class="boton" style="margin-bottom: 10px">Consultar</button>
+  </form>
+
+  <table>
+    <thead><tr><th>Hora</th><th>Habitación</th><th>Cama</th><th>Medicamento</th><th>Dosis</th><th>Vía</th><th></th></tr></thead>
+    <tbody>
+      @for (d of dosis(); track d.prescripcionId + d.hora) {
+        <tr>
+          <td><strong>{{ d.hora | date: 'HH:mm' }}</strong> <small>{{ d.hora | date: 'dd/MM' }}</small></td>
+          <td>{{ d.habitacion }}</td>
+          <td>{{ d.cama }}</td>
+          <td>{{ d.nombreMedicamento }}</td>
+          <td>{{ d.dosis }}</td>
+          <td>{{ d.viaAdministracion | etiqueta }}</td>
+          <td>
+            @if (d.registrada) {
+              <span class="chip REALIZADO">Registrada</span>
+            } @else {
+              <div class="acciones">
+                <button class="boton chico exito" (click)="registrar(d, true)">Aplicada</button>
+                <button class="boton chico peligro" (click)="registrar(d, false)">No aplicada</button>
+              </div>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7" class="vacio">No hay dosis en ese horario.</td></tr>
+      }
+    </tbody>
+  </table>
+</section>
