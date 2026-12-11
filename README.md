@@ -123,7 +123,7 @@ Si el otro módulo no responde en 5 segundos (o regresa 5xx o 429), el pedido se
 | 40 | `POST /api/hospitalizaciones/{folio}/reacciones-transfusionales` |
 | 41 | `POST /api/hospitalizaciones/{folio}/solicitudes-trabajo-social` |
 | 42 | `POST /api/reportes-falla` |
-| 44 | `POST /api/hospitalizaciones/{folio}/agenda` · `GET /api/agenda?fecha=` |
+| 44 | `GET /api/agenda?fecha=` (agenda del piso) |
 | 45 | `POST /api/hospitalizaciones/{folio}/alta` (avisa a Trabajo Social) |
 | 46 | `POST /api/hospitalizaciones/{folio}/resumen-alta` |
 | 47 | `POST /api/hospitalizaciones/{folio}/citas-seguimiento` |
@@ -132,6 +132,11 @@ Si el otro módulo no responde en 5 segundos (o regresa 5xx o 429), el pedido se
 | 50 | `GET /api/reportes/tablero` |
 | 51 | `GET /api/hospitalizaciones?fecha=` |
 | 52 | `GET /api/reportes/ocupacion` |
+| 53 | `POST /api/horarios-medico` |
+| 54 | `POST /api/hospitalizaciones/{folio}/agenda` (valida que no se empalme y que caiga en el horario del médico) |
+| 55 | `GET /api/agenda/medicos/{medicoUuid}?fecha=` |
+| 56 | `PUT /api/agenda/{id}` (REPROGRAMAR o CANCELAR, con motivo) |
+| 57 | `POST /api/agenda/{id}/realizado` |
 
 ## Pruebas
 

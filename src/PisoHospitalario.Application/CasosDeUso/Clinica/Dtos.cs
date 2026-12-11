@@ -9,4 +9,3 @@ public sealed record SignoVitalDto(
 public sealed record RegistroDto(Guid Id, DateTime Fecha, string Tipo, string Detalle);
 public sealed record DietaDto(Guid Id, string TipoDieta, string? Indicaciones, string Estado, DateTime FechaInicio);
 public sealed record ProcedimientoDto(Guid Id, string Descripcion, DateTime FechaIndicado, DateTime? FechaRealizado, string? Observaciones);
-public sealed record EventoAgendaDto(Guid Id, string Tipo, DateTime FechaProgramada, string Descripcion, string Habitacion, string Cama);

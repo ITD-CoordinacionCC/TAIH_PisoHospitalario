@@ -163,3 +163,21 @@ public static class ComponentesSangre
     public const string Crioprecipitado = "CRIOPRECIPITADO";
     public static readonly string[] Todos = { Eritrocitos, PlasmaFrescoCongelado, Plaquetas, Crioprecipitado };
 }
+
+/// <summary>Tipos de evento de la agenda médica (CU 44 y 54).</summary>
+public static class TiposEventoAgenda
+{
+    public const string PaseVisita = "PASE_VISITA";
+    public const string Procedimiento = "PROCEDIMIENTO";
+    public const string Estudio = "ESTUDIO";
+    public const string Interconsulta = "INTERCONSULTA";
+    public static readonly string[] Todos = { PaseVisita, Procedimiento, Estudio, Interconsulta };
+}
+
+/// <summary>Estados de un evento de la agenda médica (CU 55 a 57).</summary>
+public static class EstadosEventoAgenda
+{
+    public const string Programado = "PROGRAMADO";
+    public const string Realizado = "REALIZADO";
+    public const string Cancelado = "CANCELADO";
+}
