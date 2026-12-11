@@ -34,6 +34,7 @@ public static class DependencyInjection
         services.AddScoped<IPisoLectura>(sp => sp.GetRequiredService<PisoLecturaContext>());
 
         services.AddSingleton<IReloj, RelojMexico>();
+        services.AddSingleton<IConfiguracionPiso>(new ConfiguracionPiso(configuracion["Modulos:Almacen:AreaSolicitanteId"]));
         services.AddScoped<IGeneradorFolios, GeneradorFolios>();
 
         services.Configure<OpcionesCuentaServicio>(configuracion.GetSection("CuentaServicio"));

@@ -119,7 +119,7 @@ public sealed record PartidaInsumo(string ClaveArticulo, int CantidadSolicitada)
 /// <summary>CU 33: solicitar insumos y equipos a Almacén (ropa, pañales, cómodos, respiradores…).</summary>
 public sealed record SolicitarInsumosCommand(string? Cama, string? Prioridad, IReadOnlyList<PartidaInsumo> Partidas) : IRequest<SolicitudExternaDto>;
 
-public sealed class SolicitarInsumosHandler(IPisoEscritura db, IUsuarioActual usuario, IServicioSolicitudesExternas solicitudes)
+public sealed class SolicitarInsumosHandler(IPisoEscritura db, IConfiguracionPiso configuracion, IServicioSolicitudesExternas solicitudes)
     : IRequestHandler<SolicitarInsumosCommand, SolicitudExternaDto>
 {
     public async Task<SolicitudExternaDto> Handle(SolicitarInsumosCommand request, CancellationToken ct)
@@ -130,19 +130,19 @@ public sealed class SolicitarInsumosHandler(IPisoEscritura db, IUsuarioActual us
         Busquedas.ValidarCatalogo(prioridad, Prioridades.Todos, "prioridad");
         Cama? cama = request.Cama is null ? null : await db.CamaPorNumeroAsync(request.Cama, ct);
 
-        // Ruta para crear la solicitud: por confirmar con Almacén. El seguimiento sí está acordado.
+        // Formato acordado con Almacén: borradorId (se conserva al reintentar), área de Piso, prioridad y partidas.
+        // El folio, la habitación y la cama se quedan en Piso, ligados al folio que regresa Almacén.
+        // El solicitante va en el token.
         var solicitud = await solicitudes.CrearYEnviarAsync(new NuevaSolicitudExterna(
             PrefijosFolio.Requisicion, Modulos.Almacen, TiposSolicitudExterna.Insumos,
             "/api/solicitudes-insumos", "/api/solicitudes-insumos/{folio}/seguimiento",
-            (folio, _) => Sobres.Crear("solicitudInsumos", new
+            (_, borradorId) => Sobres.Crear("solicitudInsumos", new
             {
+                borradorId,
+                areaSolicitanteId = configuracion.AreaSolicitanteAlmacen,
                 moduloOrigen = Modulos.PisoHospitalario,
-                folioReferencia = folio,
-                solicitanteUuid = usuario.PersonalUuid,
-                habitacion = cama?.Habitacion?.Numero,
-                cama = cama?.Numero,
                 prioridad,
-                partidas = request.Partidas.Select(p => new { claveArticulo = p.ClaveArticulo, cantidadSolicitada = p.CantidadSolicitada })
+                partidas = request.Partidas.Select(p => new { clave = p.ClaveArticulo, cantidad = p.CantidadSolicitada })
             }),
             CamaId: cama?.Id), ct);
         return SolicitudExternaDto.Desde(solicitud);

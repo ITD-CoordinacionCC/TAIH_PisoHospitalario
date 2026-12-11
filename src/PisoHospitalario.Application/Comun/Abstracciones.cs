@@ -64,6 +64,13 @@ public interface IUsuarioActual
     string? Modulo { get; }
 }
 
+/// <summary>Datos de Piso que asignan otros módulos y se ponen en appsettings.</summary>
+public interface IConfiguracionPiso
+{
+    /// <summary>Área que Almacén dio de alta para Piso (Modulos:Almacen:AreaSolicitanteId).</summary>
+    string? AreaSolicitanteAlmacen { get; }
+}
+
 /// <summary>
 /// Llamadas a otros módulos. Tiene una versión simulada y una HTTP, que se eligen
 /// por módulo en la configuración.
@@ -86,6 +93,20 @@ public sealed class ResultadoExterno
     public bool Exito => Disponible && Status is >= 200 and < 300;
 
     public static ResultadoExterno NoDisponible(string error) => new() { Disponible = false, Error = error };
+
+    /// <summary>Lee una respuesta guardada (UltimaRespuestaJson) para buscar campos en ella.</summary>
+    public static ResultadoExterno DesdeJson(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return new() { Disponible = true };
+        try
+        {
+            return new() { Disponible = true, Cuerpo = JsonDocument.Parse(json).RootElement.Clone() };
+        }
+        catch (JsonException)
+        {
+            return new() { Disponible = true };
+        }
+    }
 
     /// <summary>
     /// Busca un campo de texto en la respuesta. Revisa data.attributes, data y la raíz,

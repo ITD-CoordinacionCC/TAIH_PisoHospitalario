@@ -70,7 +70,7 @@ public sealed class ClienteModulosSimulado : IClienteModulos
                 new { clave = "ALM-ROP-001", nombre = "Sábana clínica", unidad = "PIEZA" },
                 new { clave = "ALM-EQ-010", nombre = "Bomba de infusión", unidad = "EQUIPO" }
             }),
-            Modulos.Almacen when ruta.Contains("mantenimiento") => Sobre("reporteMantenimiento", new { estado = "CERRADO" }),
+            Modulos.Almacen when ruta.Contains("mantenimiento") => Sobre("reporteMantenimiento", new { estado = "CERRADO", equipoDisponible = true }),
             Modulos.Almacen => Sobre("seguimiento", new { estado = "SURTIDA" }),
             Modulos.Imagenologia when ruta.StartsWith("/api/catalogo/estudios") => new
             {
