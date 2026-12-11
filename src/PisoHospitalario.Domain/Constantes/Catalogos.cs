@@ -3,7 +3,7 @@ namespace PisoHospitalario.Domain.Constantes;
 /// <summary>Códigos de los módulos del hospital.</summary>
 public static class Modulos
 {
-    public const string PisoHospitalario = "PH";
+    public const string PisoHospitalario = "HOS";
     public const string Urgencias = "URG";
     public const string ConsultaExterna = "CE";
     public const string Quirofano = "QX";
@@ -139,21 +139,21 @@ public static class Roles
 /// <summary>Prefijos de folio de Piso.</summary>
 public static class PrefijosFolio
 {
-    public const string ReservaCama = "PH-RC";
-    public const string Hospitalizacion = "PH-HP";
-    public const string IngresoPostoperatorio = "PH-ING";
-    public const string Medicamento = "PH-SM";
-    public const string Requisicion = "PH-RQ";
-    public const string Mantenimiento = "PH-MT";
-    public const string Estudio = "PH-SE";
-    public const string Sangre = "PH-SS";
-    public const string Transfusion = "PH-TR";
-    public const string RecepcionSangre = "PH-RS";
-    public const string Reaccion = "PH-RT";
-    public const string TrabajoSocial = "PH-TS";
-    public const string Cirugia = "PH-QX";
-    public const string Cita = "PH-CT";
-    public const string Documento = "PH-DC";
+    public const string ReservaCama = "HOS-RC";
+    public const string Hospitalizacion = "HOS-HP";
+    public const string IngresoPostoperatorio = "HOS-ING";
+    public const string Medicamento = "HOS-SM";
+    public const string Requisicion = "HOS-RQ";
+    public const string Mantenimiento = "HOS-MT";
+    public const string Estudio = "HOS-SE";
+    public const string Sangre = "HOS-SS";
+    public const string Transfusion = "HOS-TR";
+    public const string RecepcionSangre = "HOS-RS";
+    public const string Reaccion = "HOS-RT";
+    public const string TrabajoSocial = "HOS-TS";
+    public const string Cirugia = "HOS-QX";
+    public const string Cita = "HOS-CT";
+    public const string Documento = "HOS-DC";
 }
 
 /// <summary>Catálogo de componentes sanguíneos (dueño BS, convención v0.3.0).</summary>

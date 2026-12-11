@@ -54,7 +54,7 @@
       @case ('recepcion') {
         <p class="ayuda">La enfermera confirma a Banco de Sangre las unidades que recibió. El folio de entrega y las unidades salen de la consulta de la solicitud (botón "Respuesta" abajo) o del comprobante.</p>
         <div class="fila">
-          <div class="campo"><label>Folio de la solicitud de sangre (Piso)</label><input name="rss" [(ngModel)]="recepcion.folioSolicitudSangre" placeholder="PH-SS-2026-000001" /></div>
+          <div class="campo"><label>Folio de la solicitud de sangre (Piso)</label><input name="rss" [(ngModel)]="recepcion.folioSolicitudSangre" placeholder="HOS-SS-2026-000001" /></div>
           <div class="campo"><label>Folio de entrega</label><input name="rfe2" [(ngModel)]="recepcion.folioEntrega" /></div>
           <button type="button" class="boton secundario" style="margin-bottom: 10px" (click)="traerUnidades()">Traer unidades</button>
         </div>
@@ -64,7 +64,7 @@
       @case ('transfusion') {
         <p class="ayuda">El folio de entrega y la unidad vienen en el comprobante de Banco de Sangre.</p>
         <div class="fila">
-          <div class="campo"><label>Folio de la solicitud de sangre (Piso)</label><input name="fss" [(ngModel)]="transfusion.folioSolicitudSangre" placeholder="PH-SS-2026-000001" /></div>
+          <div class="campo"><label>Folio de la solicitud de sangre (Piso)</label><input name="fss" [(ngModel)]="transfusion.folioSolicitudSangre" placeholder="HOS-SS-2026-000001" /></div>
           <div class="campo"><label>Folio de entrega</label><input name="fe" [(ngModel)]="transfusion.folioEntrega" /></div>
           <div class="campo"><label>Unidad (UID)</label><input name="uid" [(ngModel)]="transfusion.unidadUid" /></div>
         </div>

@@ -19,7 +19,7 @@ public class ReservasCamaPruebas
         var resultado = await new SolicitarCamaHandler(e.Escritura, e.Folios, e.Reloj).Handle(Solicitud(), default);
 
         Assert.True(resultado.Creado);
-        Assert.Equal("PH-RC-2026-000001", resultado.Datos.FolioReserva);
+        Assert.Equal("HOS-RC-2026-000001", resultado.Datos.FolioReserva);
         Assert.Equal(EstadosReserva.Solicitada, resultado.Datos.Estado);
         Assert.Null(resultado.Datos.Cama);
     }
@@ -71,7 +71,7 @@ public class ReservasCamaPruebas
 
         var hospitalizacion = await new RegistrarIngresoHandler(e.Escritura, e.Folios, e.Reloj, e.Cliente)
             .Handle(new RegistrarIngresoCommand(reserva.Datos.FolioReserva), default);
-        Assert.Equal("PH-HP-2026-000001", hospitalizacion.FolioHospitalizacion);
+        Assert.Equal("HOS-HP-2026-000001", hospitalizacion.FolioHospitalizacion);
 
         // PH-4 (lee de la réplica): dónde está el paciente.
         var ubicacion = await new ConsultarHospitalizacionesHandler(e.Lectura).Handle(new ConsultarHospitalizacionesQuery(Escenario.Paciente, null), default);

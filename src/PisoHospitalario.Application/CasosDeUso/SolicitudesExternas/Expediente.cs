@@ -46,7 +46,8 @@ public sealed class EnviarDocumentoExpedienteHandler(IPisoEscritura db, IUsuario
                 evolucion = string.Join("\n", notas.Select(n => $"{n.Fecha:yyyy-MM-dd HH:mm} {n.Evolucion}"))
             };
 
-        // Ruta de EXP-5: ajustar cuando Expediente comparta su JSON completo.
+        // Formato confirmado por Expediente: nota médica de evolución (historial) o sin tipoNota (resumen de estancia).
+        var tipoNota = request.TipoDocumento == "HISTORIAL_CLINICO_PISO" ? "EVOLUCION" : null;
         var solicitud = await solicitudes.CrearYEnviarAsync(new NuevaSolicitudExterna(
             PrefijosFolio.Documento, Modulos.Expediente, TiposSolicitudExterna.Documento, "/api/documentos-clinicos", null,
             (folio, _) => Sobres.Crear("documentoClinico", new
@@ -54,9 +55,10 @@ public sealed class EnviarDocumentoExpedienteHandler(IPisoEscritura db, IUsuario
                 moduloOrigen = Modulos.PisoHospitalario,
                 folioReferencia = folio,
                 pacienteUuid = h.PacienteUuid,
-                tipoDocumento = request.TipoDocumento,
-                autorUuid = usuario.PersonalUuid,
-                fechaDocumento = reloj.Ahora,
+                tipoDocumento = "NOTA_MEDICA",
+                tipoNota,
+                autorPersonalUuid = usuario.PersonalUuid,
+                fechaHora = reloj.Ahora,
                 contenido
             }),
             h.Id, h.PacienteUuid), ct);

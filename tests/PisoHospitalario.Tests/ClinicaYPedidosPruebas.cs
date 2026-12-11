@@ -47,7 +47,7 @@ public class ClinicaYPedidosPruebas
                 new[] { new PartidaMedicamento("MED-0104", "1 g", "INTRAVENOSA", 8, null, 3) }), default);
 
         Assert.Equal(EstadosEnvio.Pendiente, pedido.EstadoEnvio);
-        Assert.StartsWith("PH-SM-", pedido.FolioReferencia);
+        Assert.StartsWith("HOS-SM-", pedido.FolioReferencia);
     }
 
     [Fact]
