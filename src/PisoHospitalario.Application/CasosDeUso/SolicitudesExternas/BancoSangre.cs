@@ -56,6 +56,7 @@ public sealed class RegistrarRecepcionSangreHandler(IPisoEscritura db, IServicio
         Busquedas.Validar(!string.IsNullOrWhiteSpace(request.FolioEntrega), "FOLIO_ENTREGA_REQUERIDO", "Captura el folio de entrega.");
         var unidades = (request.UnidadesRecibidas ?? []).Where(u => !string.IsNullOrWhiteSpace(u)).Select(u => u.Trim()).Distinct().ToList();
         Busquedas.Validar(unidades.Count > 0, "UNIDADES_REQUERIDAS", "Indica al menos una unidad recibida.");
+        Busquedas.Validar(unidades.All(u => Guid.TryParse(u, out _)), "UNIDAD_NO_VALIDA", "Cada unidad debe ser el UID (UUID) que viene en la entrega de Banco de Sangre.");
         var h = await db.HospitalizacionActivaAsync(request.FolioHospitalizacion, ct);
         _ = await db.SolicitudesExternas.FirstOrDefaultAsync(s =>
             s.FolioReferencia == request.FolioSolicitudSangre && s.Tipo == TiposSolicitudExterna.Sangre && s.HospitalizacionId == h.Id, ct)
@@ -64,12 +65,13 @@ public sealed class RegistrarRecepcionSangreHandler(IPisoEscritura db, IServicio
         var ruta = $"/api/v1/entregas/{Uri.EscapeDataString(request.FolioEntrega)}/recepciones";
         var recepcion = await solicitudes.CrearYEnviarAsync(new NuevaSolicitudExterna(
             PrefijosFolio.RecepcionSangre, Modulos.BancoSangre, TiposSolicitudExterna.RecepcionSangre, ruta, null,
-            (_, clave) => new
+            // BS no acepta campos de más ni null: la observación solo va cuando hay texto.
+            (_, clave) => CuerpoBancoSangre.SinNulos(new Dictionary<string, object?>
             {
-                idOperacionOrigen = clave,
-                unidadesRecibidas = unidades,
-                observacion = string.IsNullOrWhiteSpace(request.Observacion) ? null : request.Observacion.Trim()
-            },
+                ["idOperacionOrigen"] = clave,
+                ["unidadesRecibidas"] = unidades,
+                ["observacion"] = string.IsNullOrWhiteSpace(request.Observacion) ? null : request.Observacion.Trim()
+            }),
             h.Id, h.PacienteUuid), ct);
         return SolicitudExternaDto.Desde(recepcion);
     }
@@ -119,7 +121,11 @@ public sealed class RegistrarTransfusionHandler(IPisoEscritura db, IUsuarioActua
     }
 }
 
-/// <summary>CU 40: reportar una reacción transfusional (POST /api/v1/reportes-eventos de BS; campos por confirmar, se simula).</summary>
+/// <summary>
+/// CU 40: reportar una reacción transfusional (POST /api/v1/reportes-eventos de BS).
+/// BS solo acepta idOperacionOrigen, folioEntrega, folioSolicitud, unidadUid, uidPaciente y descripcion;
+/// la gravedad va al inicio de la descripción.
+/// </summary>
 public sealed record ReportarReaccionTransfusionalCommand(
     string FolioHospitalizacion, string? FolioEntrega, string? UnidadUid, string Gravedad, string Descripcion) : IRequest<SolicitudExternaDto>;
 
@@ -130,21 +136,28 @@ public sealed class ReportarReaccionTransfusionalHandler(IPisoEscritura db, ISer
     {
         Busquedas.ValidarCatalogo(request.Gravedad, new[] { "LEVE", "MODERADA", "GRAVE" }, "gravedad");
         Busquedas.Validar(!string.IsNullOrWhiteSpace(request.Descripcion), "DESCRIPCION_REQUERIDA", "Describe la reacción.");
+        var unidad = string.IsNullOrWhiteSpace(request.UnidadUid) ? null : request.UnidadUid.Trim();
+        Busquedas.Validar(unidad is null || Guid.TryParse(unidad, out _), "UNIDAD_NO_VALIDA", "El UID de la unidad debe ser un UUID.");
         var h = await db.HospitalizacionActivaAsync(request.FolioHospitalizacion, ct);
 
         var solicitud = await solicitudes.CrearYEnviarAsync(new NuevaSolicitudExterna(
             PrefijosFolio.Reaccion, Modulos.BancoSangre, TiposSolicitudExterna.ReaccionTransfusional, "/api/v1/reportes-eventos", null,
-            (_, clave) => new
+            (_, clave) => CuerpoBancoSangre.SinNulos(new Dictionary<string, object?>
             {
-                idOperacionOrigen = clave,
-                uidPaciente = h.PacienteUuid,
-                folioEntrega = request.FolioEntrega,
-                unidadUid = request.UnidadUid,
-                gravedad = request.Gravedad,
-                descripcion = request.Descripcion,
-                informadoEn = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
-            },
+                ["idOperacionOrigen"] = clave,
+                ["uidPaciente"] = h.PacienteUuid,
+                ["folioEntrega"] = string.IsNullOrWhiteSpace(request.FolioEntrega) ? null : request.FolioEntrega.Trim(),
+                ["unidadUid"] = unidad,
+                ["descripcion"] = $"Gravedad {request.Gravedad}. {request.Descripcion.Trim()}"
+            }),
             h.Id, h.PacienteUuid), ct);
         return SolicitudExternaDto.Desde(solicitud);
     }
+}
+
+/// <summary>Banco de Sangre rechaza campos con null, así que se quitan antes de mandar.</summary>
+internal static class CuerpoBancoSangre
+{
+    public static Dictionary<string, object> SinNulos(Dictionary<string, object?> campos) =>
+        campos.Where(c => c.Value is not null).ToDictionary(c => c.Key, c => c.Value!);
 }

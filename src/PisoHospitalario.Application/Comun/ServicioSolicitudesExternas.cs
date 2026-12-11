@@ -34,7 +34,7 @@ public sealed class ServicioSolicitudesExternas(
     IPisoEscritura db, IClienteModulos cliente, IGeneradorFolios folios, IReloj reloj) : IServicioSolicitudesExternas
 {
     private static readonly string[] CamposFolio =
-        { "folioSolicitud", "folioReceta", "folioDespacho", "folioRequisicion", "folioReporte", "folioDocumento", "folioCita", "folio" };
+        { "folioSolicitud", "folioReceta", "folioDespacho", "folioRequisicion", "folioReporte", "folioDocumento", "folioCita", "folio", "idRegistro" };
 
     public async Task<SolicitudExterna> CrearYEnviarAsync(NuevaSolicitudExterna datos, CancellationToken ct)
     {

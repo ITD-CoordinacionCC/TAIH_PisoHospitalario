@@ -18,9 +18,9 @@ public sealed class ClienteModulosSimulado : IClienteModulos
         var anio = DateTime.Now.Year;
         object respuesta = modulo switch
         {
-            Modulos.BancoSangre when ruta.Contains("/destinos") => new { estado = "registrado" },
-            Modulos.BancoSangre when ruta.Contains("/recepciones") => new { estado = "recibida" },
-            Modulos.BancoSangre when ruta.Contains("reportes-eventos") => new { folio = $"EVT-SIM-{numero}", estado = "recibido" },
+            // Recepciones, destinos y reportes de BS responden solo con idRegistro.
+            Modulos.BancoSangre when ruta.Contains("/destinos") || ruta.Contains("/recepciones") || ruta.Contains("reportes-eventos")
+                => new { idRegistro = Guid.NewGuid() },
             Modulos.BancoSangre => new { folio = $"SOL-SIM-{anio}-{numero}", estado = "recibida" },
             Modulos.Farmacia when ruta.StartsWith("/api/despachos-hospitalarios") => Sobre("despachoHospitalario", new { folioDespacho = $"FAR-DH-{anio}-{numero}", estado = "RECIBIDO" }),
             Modulos.Farmacia => Sobre("receta", new { folioReceta = $"FAR-RX-{anio}-{numero}", estado = "RECIBIDA" }),
@@ -90,15 +90,23 @@ public sealed class ClienteModulosSimulado : IClienteModulos
                 realizacion = new { accessionNumber = "ACC-SIM-000001", pacsStudyId = "pacs-sim-0001" },
                 informe = new { hallazgos = "Simulado: no se observan lesiones agudas.", impresion = "Estudio sin alteraciones agudas.", firmado = true }
             }),
-            Modulos.BancoSangre when ruta.StartsWith("/api/v1/disponibilidad") => new { disponibles = 8, consultadoEn = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'") },
+            Modulos.BancoSangre when ruta.StartsWith("/api/v1/disponibilidad") => new { componente = "ERITROCITOS", disponibles = 8, consultadoEn = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'") },
             Modulos.BancoSangre when ruta.StartsWith("/api/v1/entregas/") => new
             {
-                folioEntrega = ruta.Split('/')[4], unidades = new[] { new { unidadUid = "U-SIM-0001", componente = "ERITROCITOS" } }
+                folioEntrega = ruta.Split('/')[4], folioSolicitud = "SOL-SIM-2026-000001",
+                unidades = new[] { "6a0c7e2e-0000-4000-8000-000000000001", "6a0c7e2e-0000-4000-8000-000000000002" }
             },
             Modulos.BancoSangre => new
             {
-                estado = "en_atencion", cantidadSolicitada = 2, cantidadEntregada = 2, cantidadPendiente = 0,
-                despachos = new[] { new { folioEntrega = "ENT-SIM-2026-000001", unidades = new[] { "U-SIM-0001", "U-SIM-0002" } } }
+                folio = ruta.Split('/').Last(), estado = "en_atencion", solicitadas = 2, reservadas = 0, entregadas = 2, pendientesDeEntrega = 0, canceladas = 0,
+                entregas = new[]
+                {
+                    new
+                    {
+                        folioEntrega = "ENT-SIM-2026-000001", folioSolicitud = ruta.Split('/').Last(),
+                        unidades = new[] { "6a0c7e2e-0000-4000-8000-000000000001", "6a0c7e2e-0000-4000-8000-000000000002" }
+                    }
+                }
             },
             Modulos.ConsultaExterna => Sobre("solicitudCita", new { estado = "PROGRAMADA", fechaCita = "2026-12-21T10:30:00" }),
             _ => Sobre("respuesta", new { estado = "RECIBIDA" })
