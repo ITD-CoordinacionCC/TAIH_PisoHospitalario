@@ -26,6 +26,8 @@ public sealed class TokenServicio(IHttpClientFactory fabrica, IConfiguration con
     public async Task<string?> ObtenerAsync(bool renovar, CancellationToken ct)
     {
         var cuenta = opciones.Value;
+        if (string.Equals(cuenta.Modo, "Fijo", StringComparison.OrdinalIgnoreCase))
+            return string.IsNullOrWhiteSpace(cuenta.Token) ? null : cuenta.Token.Trim();
         if (!string.Equals(cuenta.Modo, "Seguridad", StringComparison.OrdinalIgnoreCase)) return null;
 
         await candado.WaitAsync(ct);
