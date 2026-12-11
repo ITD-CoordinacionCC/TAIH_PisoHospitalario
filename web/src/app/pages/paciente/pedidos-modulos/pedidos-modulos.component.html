@@ -97,6 +97,18 @@
         </div>
         <div class="campo"><label>Motivo</label><textarea name="mts" [(ngModel)]="trabajoSocial.motivo"></textarea></div>
       }
+      @case ('cita') {
+        <p class="ayuda">Cita de seguimiento al alta.</p>
+        <div class="fila">
+          <div class="campo"><label>Especialidad</label><input name="esp" [(ngModel)]="cita.especialidad" placeholder="Medicina interna" /></div>
+          <div class="campo"><label>Fecha sugerida</label><input name="fs" type="date" [(ngModel)]="cita.fechaSugerida" /></div>
+        </div>
+        <div class="campo"><label>Motivo</label><input name="mc" [(ngModel)]="cita.motivo" /></div>
+      }
+      @case ('expediente') {
+        <p class="ayuda">Manda al Expediente el historial clínico de piso o el resumen de la estancia.</p>
+        <div class="campo"><label>Documento</label><select name="doc" [(ngModel)]="documento">@for (d of c.tiposDocumento; track d) { <option [value]="d">{{ d | etiqueta }}</option> }</select></div>
+      }
     }
     <div style="margin-top: 12px"><button class="boton">Enviar pedido</button></div>
   </form>
