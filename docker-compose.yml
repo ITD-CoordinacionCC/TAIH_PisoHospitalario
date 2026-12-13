@@ -1,0 +1,88 @@
+# Piso Hospitalario completo: SQL Server, API (puerto 5106) e interfaz (puerto 4200).
+#   copy .env.example .env      (pon una contraseña en PISO_SQL_PASSWORD)
+#   docker compose up -d --build
+# API y Swagger: http://localhost:5106/swagger · Interfaz: http://localhost:4200
+# La base se crea y se llena con las camas de prueba al arrancar. Para empezar de cero: docker compose down -v
+name: piso-hospitalario
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${PISO_SQL_PASSWORD:?Pon PISO_SQL_PASSWORD en .env}
+    ports:
+      - "127.0.0.1:${PISO_SQL_PUERTO:-14336}:1433"
+    volumes:
+      - datos-sql:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+
+  api:
+    build: .
+    image: piso-hospitalario-api:local
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${PISO_AMBIENTE:-Development}
+      # SQL Server Express no permite réplica: en Docker la lectura usa la misma base.
+      ConnectionStrings__Principal: "Server=db;Database=hospital_piso;User Id=sa;Password=${PISO_SQL_PASSWORD};TrustServerCertificate=True"
+      ConnectionStrings__Lectura: "Server=db;Database=hospital_piso;User Id=sa;Password=${PISO_SQL_PASSWORD};TrustServerCertificate=True"
+      BaseDatos__Proveedor: SqlServer
+      BaseDatos__CrearAlIniciar: "true"
+      BaseDatos__SembrarDatos: "true"
+      SegundosEspera: ${PISO_SEGUNDOS_ESPERA:-20}
+      # Tokens que llegan a Piso (RS256 con el JWKS de Seguridad).
+      Autenticacion__Habilitada: ${PISO_AUTENTICACION:-false}
+      Autenticacion__Modo: Jwks
+      Autenticacion__UrlJwks: ${PISO_SEGURIDAD_URL:-http://host.docker.internal:5089}/.well-known/jwks.json
+      # Token con el que Piso llama a otros módulos: Ninguno, Fijo o Seguridad (client_credentials).
+      CuentaServicio__Modo: ${PISO_CUENTA_MODO:-Ninguno}
+      CuentaServicio__ClientId: ${PISO_CLIENT_ID:-piso}
+      CuentaServicio__ClientSecret: ${PISO_CLIENT_SECRET:-}
+      CuentaServicio__Token: ${PISO_TOKEN:-}
+      Modulos__Seguridad__UrlBase: ${PISO_SEGURIDAD_URL:-http://host.docker.internal:5089}
+      Modulos__Seguridad__Modo: Http
+      # Módulos que consume Piso: Simulado (respuestas de prueba) o Http (módulo real).
+      Modulos__Urgencias__UrlBase: ${PISO_URL_URGENCIAS:-http://host.docker.internal:5111}
+      Modulos__Urgencias__Modo: ${PISO_MODO_URGENCIAS:-Simulado}
+      Modulos__TrabajoSocial__UrlBase: ${PISO_URL_TRABAJO_SOCIAL:-http://host.docker.internal:5080}
+      Modulos__TrabajoSocial__Modo: ${PISO_MODO_TRABAJO_SOCIAL:-Simulado}
+      Modulos__ConsultaExterna__UrlBase: ${PISO_URL_CONSULTA_EXTERNA:-http://host.docker.internal:5103}
+      Modulos__ConsultaExterna__Modo: ${PISO_MODO_CONSULTA_EXTERNA:-Simulado}
+      Modulos__Expediente__UrlBase: ${PISO_URL_EXPEDIENTE:-http://host.docker.internal:5104}
+      Modulos__Expediente__Modo: ${PISO_MODO_EXPEDIENTE:-Simulado}
+      Modulos__Quirofano__UrlBase: ${PISO_URL_QUIROFANO:-http://host.docker.internal:5107}
+      Modulos__Quirofano__Modo: ${PISO_MODO_QUIROFANO:-Simulado}
+      Modulos__Farmacia__UrlBase: ${PISO_URL_FARMACIA:-http://host.docker.internal:5109}
+      Modulos__Farmacia__Modo: ${PISO_MODO_FARMACIA:-Simulado}
+      Modulos__Almacen__UrlBase: ${PISO_URL_ALMACEN:-http://host.docker.internal:5101}
+      Modulos__Almacen__Modo: ${PISO_MODO_ALMACEN:-Simulado}
+      Modulos__Imagenologia__UrlBase: ${PISO_URL_IMAGENOLOGIA:-http://host.docker.internal:5027}
+      Modulos__Imagenologia__Modo: ${PISO_MODO_IMAGENOLOGIA:-Simulado}
+      Modulos__BancoSangre__UrlBase: ${PISO_URL_BANCO_SANGRE:-http://host.docker.internal:5102}
+      Modulos__BancoSangre__Modo: ${PISO_MODO_BANCO_SANGRE:-Simulado}
+    ports:
+      - "${PISO_API_PUERTO:-5106}:5106"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    image: piso-hospitalario-web:local
+    depends_on:
+      - api
+    ports:
+      - "${PISO_WEB_PUERTO:-4200}:80"
+    restart: unless-stopped
+
+volumes:
+  datos-sql:
