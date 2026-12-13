@@ -46,6 +46,29 @@ Crea 6 habitaciones (201 a 206) con camas A y B. Los datos se borran al cerrar.
 
 En `appsettings.Development.json` las dos cadenas apuntan a `hospital_piso`, para poder trabajar antes de tener la réplica.
 
+## Con Docker (para otros módulos)
+
+Levanta SQL Server, la API y la interfaz sin instalar nada más que Docker:
+
+```powershell
+copy .env.example .env        # pon una contraseña en PISO_SQL_PASSWORD
+docker compose up -d --build
+```
+
+| Qué | Dónde |
+|---|---|
+| API y Swagger | http://localhost:5106/swagger |
+| Interfaz | http://localhost:4200 |
+| SQL Server (solo esta máquina) | `localhost,14336`, usuario `sa` |
+
+- Al arrancar se crea la base `hospital_piso` con las migraciones y se cargan las camas de prueba
+  (habitaciones 201 a 206, camas A y B). Para empezar de cero: `docker compose down -v`.
+- SQL Server Express no permite réplica, así que en Docker la lectura usa la misma base.
+- Todas las variables están en `.env.example`: puertos, Seguridad (`PISO_SEGURIDAD_URL`,
+  `PISO_AUTENTICACION`), cuenta de servicio (`PISO_CUENTA_MODO`, `PISO_CLIENT_SECRET`) y la URL y el
+  modo (`Simulado` o `Http`) de cada módulo que consume Piso.
+- Desde un contenedor de otro módulo, Piso está en `http://host.docker.internal:5106`.
+
 ## Réplica de lectura (requisito 2)
 
 Replicación transaccional de SQL Server: cada cambio en `hospital_piso` se copia solo a `hospital_piso_lectura`.
