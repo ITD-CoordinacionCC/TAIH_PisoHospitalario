@@ -272,10 +272,11 @@ public sealed class SolicitarCitaSeguimientoHandler(IPisoEscritura db, IUsuarioA
     public async Task<SolicitudExternaDto> Handle(SolicitarCitaSeguimientoCommand request, CancellationToken ct)
     {
         Busquedas.Validar(!string.IsNullOrWhiteSpace(request.Especialidad), "ESPECIALIDAD_REQUERIDA", "Indica la especialidad.");
+        Busquedas.ValidarCatalogo(request.Especialidad, EspecialidadesConsultaExterna.Todas, "especialidad");
         var h = await db.HospitalizacionAsync(request.FolioHospitalizacion, ct);
 
         var solicitud = await solicitudes.CrearYEnviarAsync(new NuevaSolicitudExterna(
-            PrefijosFolio.Cita, Modulos.ConsultaExterna, TiposSolicitudExterna.Cita, "/api/solicitudes-cita", "/api/solicitudes-cita/{folio}",
+            PrefijosFolio.Cita, Modulos.ConsultaExterna, TiposSolicitudExterna.Cita, "/api/externa/v1/solicitudes-cita", "/api/externa/v1/solicitudes-cita/{folio}",
             (folio, _) => Sobres.Crear("solicitudCita", new
             {
                 moduloOrigen = Modulos.PisoHospitalario,

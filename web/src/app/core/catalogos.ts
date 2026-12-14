@@ -19,6 +19,9 @@ export const Catalogos = {
     'SIN_RESPONSABLE', 'PROBLEMA_ECONOMICO', 'TRASLADO', 'EQUIPO_MEDICO_CASA', 'PACIENTE_NO_IDENTIFICADO',
     'SOSPECHA_ABANDONO_VIOLENCIA', 'SEGUIMIENTO_ALTA', 'OTRO'
   ],
+  especialidadesConsultaExterna: [
+    'Medicina General', 'Pediatría', 'Ginecología y Obstetricia', 'Medicina Interna', 'Cardiología', 'Traumatología y Ortopedia'
+  ],
   tiposAlta: ['MEJORIA', 'TRASLADO', 'VOLUNTARIA'],
   tiposDocumento: ['HISTORIAL_CLINICO_PISO', 'RESUMEN_ESTANCIA'],
   tiposEvento: ['PASE_VISITA', 'PROCEDIMIENTO', 'ESTUDIO', 'INTERCONSULTA'],

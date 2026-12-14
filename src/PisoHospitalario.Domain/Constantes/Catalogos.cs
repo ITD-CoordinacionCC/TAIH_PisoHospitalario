@@ -19,6 +19,15 @@ public static class Modulos
         { Almacen, BancoSangre, ConsultaExterna, Expediente, Imagenologia, PisoHospitalario, Quirofano, Seguridad, Farmacia, TrabajoSocial, Urgencias };
 }
 
+/// <summary>Especialidades de Consulta Externa (dueño CE), con sus nombres exactos.</summary>
+public static class EspecialidadesConsultaExterna
+{
+    public static readonly string[] Todas =
+    {
+        "Medicina General", "Pediatría", "Ginecología y Obstetricia", "Medicina Interna", "Cardiología", "Traumatología y Ortopedia"
+    };
+}
+
 /// <summary>Catálogo estadoCama (dueño PH).</summary>
 public static class EstadosCama
 {
