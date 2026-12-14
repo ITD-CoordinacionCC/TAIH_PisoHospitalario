@@ -215,8 +215,6 @@ public sealed class SolicitarEstudioHandler(IPisoEscritura db, IUsuarioActual us
     /// <summary>Catálogo de Imagenología (10 de diciembre).</summary>
     public static readonly string[] Estudios = { "RADIOGRAFIA", "RADIOGRAFIA_PORTATIL", "FLUOROSCOPIA", "ULTRASONIDO", "TOMOGRAFIA", "RESONANCIA" };
 
-    /// <summary>Imagenología identifica a Piso con el código PISO.</summary>
-    public const string CodigoPisoParaImagenologia = "PISO";
 
     public async Task<SolicitudExternaDto> Handle(SolicitarEstudioCommand request, CancellationToken ct)
     {
@@ -230,7 +228,8 @@ public sealed class SolicitarEstudioHandler(IPisoEscritura db, IUsuarioActual us
             PrefijosFolio.Estudio, Modulos.Imagenologia, TiposSolicitudExterna.Estudio, "/api/solicitudes", "/api/solicitudes/{folio}",
             (folio, clave) => Sobres.Crear("solicitudEstudio", new
             {
-                moduloOrigen = CodigoPisoParaImagenologia,
+                // Imagenología exige que moduloOrigen sea igual al módulo del token de servicio (HOS).
+                moduloOrigen = Modulos.PisoHospitalario,
                 claveOrigen = clave,
                 folioReferencia = folio,
                 pacienteUuid = h.PacienteUuid,
