@@ -41,7 +41,7 @@
     <h3>Cita de seguimiento (Consulta Externa)</h3>
     <form (ngSubmit)="pedirCita()">
       <div class="fila">
-        <div class="campo"><label>Especialidad</label><input name="esp" [(ngModel)]="cita.especialidad" placeholder="Medicina interna" /></div>
+        <div class="campo"><label>Especialidad</label><select name="esp" [(ngModel)]="cita.especialidad"><option value="">Elige una</option>@for (x of c.especialidadesConsultaExterna; track x) { <option [value]="x">{{ x }}</option> }</select></div>
         <div class="campo"><label>Fecha sugerida</label><input name="fs" type="date" [(ngModel)]="cita.fechaSugerida" /></div>
       </div>
       <div class="campo"><label>Motivo</label><input name="mc" [(ngModel)]="cita.motivo" /></div>
