@@ -35,7 +35,12 @@ public sealed class ClienteModulosHttp(
         {
             using var mensaje = crear();
             mensaje.RequestUri = new Uri(new Uri(urlBase.TrimEnd('/') + "/"), mensaje.RequestUri!.ToString().TrimStart('/'));
-            var token = await tokens.ObtenerAsync(renovar: intento > 1, ct);
+            // Un módulo que no usa los tokens de Seguridad (p. ej. Consulta Externa con su llave HS256) puede
+            // tener su propio token en Modulos:<Nombre>:Token; si no, se usa el token de servicio de Piso.
+            var tokenModulo = configuracion[$"Modulos:{nombre}:Token"];
+            var token = string.IsNullOrWhiteSpace(tokenModulo)
+                ? await tokens.ObtenerAsync(renovar: intento > 1, ct)
+                : tokenModulo.Trim();
             if (token is not null) mensaje.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             using var espera = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -43,7 +48,8 @@ public sealed class ClienteModulosHttp(
             try
             {
                 using var respuesta = await fabrica.CreateClient("modulos").SendAsync(mensaje, espera.Token);
-                if (respuesta.StatusCode == HttpStatusCode.Unauthorized && intento == 1 && token is not null) continue;
+                if (respuesta.StatusCode == HttpStatusCode.Unauthorized && intento == 1 && token is not null
+                    && string.IsNullOrWhiteSpace(tokenModulo)) continue;
 
                 var status = (int)respuesta.StatusCode;
                 var texto = await respuesta.Content.ReadAsStringAsync(espera.Token);
